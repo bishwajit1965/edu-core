@@ -1,7 +1,15 @@
 import { Model } from "mongoose";
 
+export interface IThemeHeaderImage {
+  url: string;
+  publicId: string;
+  resourceType: "image";
+  format: string;
+}
+
 export interface IThemeHeader {
   layout: "classic" | "centered" | "split";
+  image?: IThemeHeaderImage;
   sticky: boolean;
   showTopBar: boolean;
   showLogo: boolean;

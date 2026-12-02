@@ -15,7 +15,7 @@ export interface IAdmissionInstructionSection {
   _id?: string;
   title: string;
   content: string;
-  attachment: IAdmissionAttachment[];
+  attachments: IAdmissionAttachment[];
   order: number;
   isVisible: boolean;
 }
@@ -110,17 +110,6 @@ const buildAdmissionInstructionsFormData = (
 };
 
 // Create admission instructions
-// export const createAdmissionInstructions = async (
-//   payload: CreateAdmissionInstructionsPayload,
-// ): Promise<IAdmissionInstructions> => {
-//   const response = await axiosInstance.post<
-//     ApiResponse<IAdmissionInstructions>
-//   >(ADMISSION_INSTRUCTIONS_ENDPOINT, payload);
-
-//   return response.data.data;
-// };
-
-// Create admission instructions
 export const createAdmissionInstructions = async (
   payload: CreateAdmissionInstructionsPayload,
   files: File[] = [],
@@ -150,16 +139,6 @@ export const updateAdmissionInstructions = async (
 
   return response.data.data;
 };
-// export const updateAdmissionInstructions = async (
-//   id: string,
-//   payload: UpdateAdmissionInstructionsPayload,
-// ): Promise<IAdmissionInstructions> => {
-//   const response = await axiosInstance.patch<
-//     ApiResponse<IAdmissionInstructions>
-//   >(`${ADMISSION_INSTRUCTIONS_ENDPOINT}/${id}`, payload);
-
-//   return response.data.data;
-// };
 
 // Publish / Unpublish admission instructions
 export const updateAdmissionInstructionsStatus = async (
@@ -192,8 +171,12 @@ export const uploadAdmissionInstructionMedia = async (
     ApiResponse<UploadedAdmissionMedia[]>
   >("/media/upload/admissionInstructions", formData);
 
-  return response.data.data.map((media) => ({
-    ...media,
+  return response.data.data.map((media, index) => ({
+    name: files[index].name,
+    url: media.url,
+    publicId: media.publicId,
+    resourceType: media.resourceType,
+    format: media.format,
     size: media.bytes,
   }));
 };

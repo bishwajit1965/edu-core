@@ -1,7 +1,7 @@
 import AppError from "../../errors/AppError.js";
 import catchAsync from "../../utils/catchAsync.js";
 import sendResponse from "../../utils/sendResponse.js";
-import { AdmissionInstructionsService } from "./ admissionInstructions.service.js";
+import { AdmissionInstructionsService } from "./admissionInstructions.service.js";
 
 const createAdmissionInstructions = catchAsync(async (req, res) => {
   const result =

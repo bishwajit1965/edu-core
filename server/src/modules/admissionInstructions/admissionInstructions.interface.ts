@@ -12,7 +12,7 @@ export interface IAdmissionAttachment {
 export interface IAdmissionInstructionSection {
   title: string;
   content: string;
-  attachment: IAdmissionAttachment[];
+  attachments: IAdmissionAttachment[];
   order: number;
   isVisible: boolean;
 }

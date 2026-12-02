@@ -1,0 +1,38 @@
+// Constants
+export const NOTICE_AUDIENCE = {
+  GENERAL: "GENERAL",
+  STUDENTS: "STUDENTS",
+  TEACHERS: "TEACHERS",
+  STAFF: "STAFF",
+  GUARDIANS: "GUARDIANS",
+  CLASS: "CLASS",
+} as const;
+
+export const NOTICE_CATEGORY = {
+  GENERAL: "GENERAL",
+  ACADEMIC: "ACADEMIC",
+  EXAMINATION: "EXAMINATION",
+  ADMISSION: "ADMISSION",
+  MEETING: "MEETING",
+  EVENT: "EVENT",
+  EMERGENCY: "EMERGENCY",
+} as const;
+
+export const NOTICE_STATUS = {
+  DRAFT: "DRAFT",
+  PENDING_APPROVAL: "PENDING_APPROVAL",
+  APPROVED: "APPROVED",
+  PUBLISHED: "PUBLISHED",
+  REJECTED: "REJECTED",
+  ARCHIVED: "ARCHIVED",
+  WITHDRAWN: "WITHDRAWN",
+} as const;
+
+// EXPORTED CONSTANT TYPED
+export type noticeAudience =
+  (typeof NOTICE_AUDIENCE)[keyof typeof NOTICE_AUDIENCE];
+
+export type noticeCategory =
+  (typeof NOTICE_CATEGORY)[keyof typeof NOTICE_CATEGORY];
+
+export type noticeStatus = (typeof NOTICE_STATUS)[keyof typeof NOTICE_STATUS];

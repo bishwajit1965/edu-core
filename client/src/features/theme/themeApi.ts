@@ -110,11 +110,19 @@ export interface ThemeTypography {
   bodyFont: string;
 }
 
+export interface ThemeHeaderImage {
+  url: string;
+  publicId: string;
+  resourceType: "image";
+  format: string;
+}
+
 export interface ThemeHeader {
   layout: ThemeHeaderLayout;
   sticky: boolean;
   showTopBar: boolean;
-  image?: ThemeImage;
+  image?: ThemeHeaderImage;
+  // image?: ThemeImage;
   showLogo: boolean;
   showInstitutionName: boolean;
 }
@@ -231,6 +239,7 @@ const buildThemeFormData = (
   payload: CreateThemePayload | UpdateThemePayload,
   previewFile?: File,
   slideFiles: File[] = [],
+  headerImageFile?: File,
 ): FormData => {
   const formData = new FormData();
 
@@ -244,6 +253,10 @@ const buildThemeFormData = (
     formData.append(`slides[${index}]`, file);
   });
 
+  if (headerImageFile) {
+    formData.append("headerImage", headerImageFile);
+  }
+
   return formData;
 };
 
@@ -252,12 +265,16 @@ export const createTheme = async (
   payload: CreateThemePayload,
   previewFile?: File,
   slideFiles: File[] = [],
+  headerImageFile?: File,
 ): Promise<Theme> => {
-  const hasFiles = Boolean(previewFile) || slideFiles.length > 0;
+  const hasFiles =
+    Boolean(previewFile) || slideFiles.length > 0 || Boolean(headerImageFile);
 
   const response = await axiosInstance.post<ApiResponse<Theme>>(
     THEME_ENDPOINT,
-    hasFiles ? buildThemeFormData(payload, previewFile, slideFiles) : payload,
+    hasFiles
+      ? buildThemeFormData(payload, previewFile, slideFiles, headerImageFile)
+      : payload,
   );
 
   return response.data.data;
@@ -269,12 +286,15 @@ export const updateTheme = async (
   payload: UpdateThemePayload,
   previewFile?: File,
   slideFiles: File[] = [],
+  headerImageFile?: File,
 ): Promise<Theme> => {
-  const hasFiles = Boolean(previewFile) || slideFiles.length > 0;
-
+  const hasFiles =
+    Boolean(previewFile) || slideFiles.length > 0 || Boolean(headerImageFile);
   const response = await axiosInstance.patch<ApiResponse<Theme>>(
     `${THEME_ENDPOINT}/${id}`,
-    hasFiles ? buildThemeFormData(payload, previewFile, slideFiles) : payload,
+    hasFiles
+      ? buildThemeFormData(payload, previewFile, slideFiles, headerImageFile)
+      : payload,
   );
 
   return response.data.data;

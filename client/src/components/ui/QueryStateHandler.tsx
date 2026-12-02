@@ -9,6 +9,7 @@ interface QueryStateHandlerProps {
   errorMessage?: string;
   children: ReactNode;
   loadingMessage?: string;
+  notFoundContent?: ReactNode;
 }
 
 const QueryStateHandler = ({
@@ -17,6 +18,7 @@ const QueryStateHandler = ({
   isError,
   error,
   children,
+  notFoundContent,
   loadingMessage = "Loading...",
   errorMessage = error instanceof Error
     ? error.message
@@ -35,11 +37,20 @@ const QueryStateHandler = ({
       ),
     );
   }
+
   if (isPending) {
     return <div className="flex justify-center">{loadingMessage}</div>;
   }
 
   if (isError) {
+    const responseStatus = (
+      error as { response?: { status?: number } } | undefined
+    )?.response?.status;
+
+    if (responseStatus === 404 && notFoundContent) {
+      return <>{notFoundContent}</>;
+    }
+
     const message =
       errorMessage ??
       (error instanceof Error ? error.message : "Something went wrong.");

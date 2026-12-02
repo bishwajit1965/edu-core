@@ -38,6 +38,17 @@ export const MEDIA_MODULES = {
     maxFileSizeBytes: 5 * MB,
     maxFiles: 10,
   },
+
+  gallery: {
+    folder: "educore/gallery-images",
+    allowedMimeTypes: {
+      "image/jpeg": "image",
+      "image/png": "image",
+      "image/webp": "image",
+    },
+    maxFileSizeBytes: 5 * MB,
+    maxFiles: 10,
+  },
 } satisfies Record<string, MediaModuleConfig>;
 
 export type MediaModule = keyof typeof MEDIA_MODULES;

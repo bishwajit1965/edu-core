@@ -19,6 +19,7 @@ import type { Theme } from "../../theme/themeApi";
 import { useEffect, useState } from "react";
 import LeadershipMessageSection from "./themeComponents/leadershipMessage/LeadershipMessageSection";
 import InstitutionalHeader from "./themeComponents/institutionHeader/InstitutionalHeader";
+import InstitutionalHeaderTopStripLinkBar from "./themeComponents/institutionHeader/InstitutionalHeaderTopStripLinkBar";
 
 interface ModernThemeProps {
   settings: PublicInstitutionSettings;
@@ -31,7 +32,7 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
   const { institution, branding, contact, social, features } = settings;
 
   console.log("THEMES in Modern Theme", themes);
-  // const primaryColor = branding?.primaryColor || "#123b83";
+
   const theme = themes.find((theme) => theme?.slug === "modern-professional");
   console.log("Modern & Professional", theme);
 
@@ -50,7 +51,7 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
   const mutedColor = colors?.muted || "#64748B";
 
   // Header configuration
-  const headerConfig = layout?.header;
+  const headerConfig = layout?.header || "classic";
 
   // Hero slider configuration
   const heroConfig = layout?.hero;
@@ -159,7 +160,7 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
 
   return (
     <main
-      className="w-full min-h-screen lg:space-y-24 space-y-8 lg:py-16 py-8"
+      className="w-full min-h-screen lg:space-y- space-y- lg:py- py-"
       style={{
         backgroundColor,
         color: textColor,
@@ -169,116 +170,45 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
       {/*=====================================
       |* TOP INSTITUTIONAL HEADER SECTION
       |* =====================================*/}
-      <section
-        className="bg-sky-400s mx-auto"
-        style={{
-          background: `linear-gradient(125deg, ${primaryColor}, ${secondaryColor})`,
-          // backgroundColor: accentColor || "#123b83",
-          // color: textColor || "yellow",
-          // maxWidth: layout?.maxWidth || "1280px",
-        }}
-      >
-        <InstitutionalHeader settings={settings} themes={themes} />
-      </section>
-
-      {/*=====================================
-      |* TOP CONTACT BAR SECTION
-      |* =====================================*/}
-      <section className="">
-        {headerConfig?.showTopBar !== false && (
-          <div
-            className="hidden text-white md:block mx-auto rounded-t-2xl border-b"
+      {typeof headerConfig === "string" ||
+        (headerConfig.layout === "classic" && (
+          <section
+            className="mx-auto"
             style={{
-              backgroundColor: primaryColor || "#123b83",
-              maxWidth: layout?.maxWidth || "1280px",
+              background: `linear-gradient(125deg, ${secondaryColor}, ${primaryColor})`,
+              backgroundColor: accentColor || "#123b83",
             }}
           >
-            <div className="flex items-center justify-between lg:px-6 py-3 text-sm">
-              <div className="flex flex-wrap items-center gap-6">
-                {contact?.phone && (
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="flex items-center gap-2"
-                  >
-                    <Phone size={16} />
-                    {contact.phone}
-                  </a>
-                )}
+            <InstitutionalHeader settings={settings} themes={themes} />
+          </section>
+        ))}
 
-                {contact?.email && (
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="flex items-center gap-2"
-                  >
-                    <Mail size={16} />
-                    {contact.email}
-                  </a>
-                )}
-              </div>
+      {/*=====================================
+      |* TOP HEADER STICKY STRIP BAR SECTION
+      |* =====================================*/}
 
-              <div className="flex items-center gap-5">
-                {features?.notices && <a href="#notices">Notices</a>}
-                {features?.events && <a href="#events">Events</a>}
-                {features?.literaryCorner && (
-                  <a href="#literary">Literary Corner</a>
-                )}
+      {(typeof headerConfig === "string" ||
+        (headerConfig.showTopBar !== false &&
+          headerConfig.sticky === true)) && (
+        <section className="mx-auto sticky top-17 z-30">
+          <InstitutionalHeaderTopStripLinkBar
+            settings={settings}
+            themes={themes}
+            notices={notices}
+          />
+        </section>
+      )}
 
-                <div className="flex items-center gap-3 border-l border-white/20 pl-5">
-                  {social?.facebook && (
-                    <a
-                      href={social?.facebook}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Facebook"
-                    >
-                      <FaFacebook />
-                    </a>
-                  )}
-                  {social?.youtube && (
-                    <a
-                      href={social?.youtube}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="YouTube"
-                    >
-                      <FaYoutube size={18} />
-                    </a>
-                  )}
-                  {social?.instagram && (
-                    <a
-                      href={social?.instagram}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Instagram"
-                    >
-                      <FaInstagram />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/*=====================================
-        |* LEADERSHIP MESSAGE BANNER
-        |* =====================================*/}
-
-        <header className="">
-          <LeadershipMessageSection settings={settings} themes={themes ?? []} />
-        </header>
-      </section>
       {/*=====================================
       |* HERO SECTION
       |* ==================================s===*/}
       {heroConfig?.showHero && currentSlide && (
-        <section className="bg-yellow-500s borders">
+        <section className="max-w-full">
           <div
-            className="relative mx-auto isolate min-h-130 overflow-hidden rounded-2xl bg-slate-900"
+            className="relative mx-auto isolate min-h-130 overflow-hidden rounded-b-2xl bg-slate-900/10"
             style={{
               backgroundColor: secondaryColor,
               color: "#FFFFFF",
-              maxWidth: layout?.maxWidth || "1280px",
             }}
           >
             {slides.map((slide, index) => (
@@ -294,13 +224,13 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
 
             <div className="absolute inset-0 -z-10 bg-linear-to-r from-slate-950/95 via-slate-900/75 to-slate-900/10" />
 
-            <div className="flex min-h-125 items-center py-6 lg:py-20">
+            <div className="flex min-h-125 items-center py-6 lg:py-12">
               <div
                 key={currentSlide._id || activeSlide}
-                className="max-w-4xl animate-[fadeIn_0.8s_ease-in-out] lg:p-16 p-8 text-white"
+                className="max-w-4xl animate-[fadeIn_0.8s_ease-in-out] lg:px-32 px-8 text-whit"
               >
                 {heroConfig.showSubtitle && (
-                  <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur">
+                  <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 lg:px-4 px-4 py-2 text-sm font-semibold backdrop-blur">
                     <Star size={15} className="text-yellow-400" />
                     {currentSlide.subtitle}
                   </p>
@@ -353,7 +283,7 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
                         (current - 1 + slides.length) % slides.length,
                     )
                   }
-                  className="absolute left-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-2xl text-white shadow-lg backdrop-blur transition hover:bg-black/80"
+                  className="absolute right-82 lg:right-48 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-2xl text-white shadow-lg backdrop-blur transition hover:bg-black/80 cursor-pointer"
                   aria-label="Previous slide"
                 >
                   &#8592;
@@ -364,7 +294,7 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
                   onClick={() =>
                     setActiveSlide((current) => (current + 1) % slides.length)
                   }
-                  className="absolute right-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-2xl text-white shadow-lg backdrop-blur transition hover:bg-black/80"
+                  className="absolute lg:right-32 right-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-2xl text-white shadow-lg backdrop-blur transition hover:bg-black/80 cursor-pointer"
                   aria-label="Next slide"
                 >
                   &#8594;
@@ -376,7 +306,7 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
       )}
 
       {/* Feature strip overlapping a part of Hero bottom*/}
-      <section className="relative z-10 mx-auto lg:-mt-36 -mt-16 max-w-7xl px-5 lg:px-6">
+      <section className="relative z-10 mx-auto lg:-mt-12 -mt-10 max-w-7xl lg:px-0 px-4">
         <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-xl shadow-slate-200/70 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
@@ -418,123 +348,137 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
           })}
         </div>
       </section>
+
       {/*=====================================
       |* FEATURE NAVIGATION PANEL
       |* =====================================*/}
+
       <section
-        className="relative z-20 mx-auto w-full px-4 lg:px-0"
-        style={{ maxWidth: layout?.maxWidth || "1280px" }}
+        className="lg:py-20 py-10"
+        style={{ backgroundColor: accentColor }}
       >
-        <div className="overflow-hidden rounded-2xl">
-          {/* Navigate Button */}
-          <button
-            type="button"
-            onClick={() => setIsNavigationOpen((previous) => !previous)}
-            aria-expanded={isNavigationOpen}
-            aria-controls="institution-navigation"
-            className="flex w-full items-center justify-between gap-4 rounded-2xl px-6 py-6 text-left text-white shadow-lg transition hover:opacity-95 sm:px-8"
-            style={{ backgroundColor: primaryColor }}
-          >
-            <div className="space-y-4">
-              <div className="">
-                <h2 className="flex items-center gap-2 lg:text-xl text-amber-400 font-extrabold sm:text-2xl">
-                  <Compass size={28} className="text-amber-400" /> NAVIGATE &
-                  EXPLORE ALL{" "}
-                  <span className="hidden lg:flex">INSTITUTIONAL DETAILS </span>
-                </h2>
-              </div>
-
+        <section
+          className="relative z-20 mx-auto w-full px-4 lg:px-0"
+          style={{ maxWidth: layout?.maxWidth || "1280px" }}
+        >
+          <div className="overflow-hidden rounded-2xl">
+            {/* Navigate Button */}
+            <button
+              type="button"
+              onClick={() => setIsNavigationOpen((previous) => !previous)}
+              aria-expanded={isNavigationOpen}
+              aria-controls="institution-navigation"
+              className="flex w-full items-center justify-between gap-4 rounded-2xl px-6 py-6 text-left text-white shadow-lg transition hover:opacity-95 sm:px-8 cursor-pointer"
+              style={{ backgroundColor: primaryColor }}
+            >
               <div className="space-y-4">
-                <h3 className="text-normal font-extrabold sm:text-2xl">
-                  Everything About Our Institution, Just One Click Away!
-                </h3>
-                <p className="mt-1 text-sm text-white/80 max-w-4xl">
-                  Explore admission information, academic programmes, student
-                  services, institutional leadership, notices, events and campus
-                  activities — all organized in one convenient place.
-                </p>
+                <div className="">
+                  <h2 className="flex items-center gap-2 lg:text-xl text-amber-400 font-extrabold sm:text-2xl">
+                    <Compass size={28} className="text-amber-400" /> NAVIGATE &
+                    EXPLORE ALL{" "}
+                    <span className="hidden lg:flex">
+                      INSTITUTIONAL DETAILS{" "}
+                    </span>
+                  </h2>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-normal font-extrabold sm:text-2xl">
+                    Everything About Our Institution, Just One Click Away!
+                  </h3>
+                  <p className="mt-1 text-sm text-white/80 max-w-4xl">
+                    Explore admission information, academic programmes, student
+                    services, institutional leadership, notices, events and
+                    campus activities — all organized in one convenient place.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="bg-amber-400 px-3 py-3 rounded-full cursor-pointer">
-              <ChevronDown
-                size={30}
-                className={`shrink-0 transition-transform duration-300 ${
-                  isNavigationOpen ? "rotate-180" : ""
-                }`}
-              />
-            </div>
-          </button>
+              <div className="bg-amber-400 px-3 py-3 rounded-full cursor-pointer">
+                <ChevronDown
+                  size={30}
+                  className={`shrink-0 transition-transform duration-300 ${
+                    isNavigationOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
+            </button>
 
-          {/* Expandable Cards */}
-          <div
-            id="institution-navigation"
-            className={`grid transition-all duration-500 ease-in-out ${
-              isNavigationOpen
-                ? "grid-rows-[1fr] opacity-100"
-                : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div
-                className="grid gap-5 py-6 sm:grid-cols-2 lg:grid-cols-4"
-                style={{ backgroundColor: backgroundColor }}
-              >
-                {navigationGroups.map((group) => {
-                  const Icon = group.icon;
+            {/* Expandable Cards */}
+            <div
+              id="institution-navigation"
+              className={`grid transition-all duration-500 ease-in-out pt-6 ${
+                isNavigationOpen
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="grid gap-5 py- sm:grid-cols-2 lg:grid-cols-4">
+                  {navigationGroups.map((group) => {
+                    const Icon = group.icon;
 
-                  return (
-                    <article
-                      key={group.title}
-                      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-                    >
-                      <div
-                        className="mb-4 inline-flex rounded-xl p-3 text-white"
-                        style={{ backgroundColor: primaryColor }}
+                    return (
+                      <article
+                        key={group.title}
+                        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                       >
-                        <Icon size={25} />
-                      </div>
+                        <div
+                          className="mb-4 inline-flex rounded-xl p-3 text-white"
+                          style={{ backgroundColor: primaryColor }}
+                        >
+                          <Icon size={25} />
+                        </div>
 
-                      <h3 className="text-lg font-extrabold">{group.title}</h3>
+                        <h3 className="text-lg font-extrabold">
+                          {group.title}
+                        </h3>
 
-                      <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
-                        {group.description}
-                      </p>
+                        <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
+                          {group.description}
+                        </p>
 
-                      <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                        {group.links.map((link) => (
-                          <div key={link.label}>
-                            {link.enabled && link.href ? (
-                              <a
-                                href={link.href}
-                                className="flex items-center justify-between gap-2 text-sm font-semibold transition hover:translate-x-1"
-                                style={{ color: primaryColor }}
-                              >
-                                {link.label}
-                                <ArrowRight size={15} />
-                              </a>
-                            ) : (
-                              <div className="flex items-center justify-between gap-2 text-sm text-slate-400">
-                                <span>{link.label}</span>
-                                <span className="text-xs">Coming soon</span>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </article>
-                  );
-                })}
+                        <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                          {group.links.map((link) => (
+                            <div key={link.label}>
+                              {link.enabled && link.href ? (
+                                <a
+                                  href={link.href}
+                                  className="flex items-center justify-between gap-2 text-sm font-semibold transition hover:translate-x-1"
+                                  style={{ color: primaryColor }}
+                                >
+                                  {link.label}
+                                  <ArrowRight size={15} />
+                                </a>
+                              ) : (
+                                <div className="flex items-center justify-between gap-2 text-sm text-slate-400">
+                                  <span>{link.label}</span>
+                                  <span className="text-xs">Coming soon</span>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
       </section>
+
       {/*=====================================
       |* ABOUT & NOTICE SECTION
       |* =====================================*/}
       {(isSectionEnabled("about") || isSectionEnabled("notices")) && (
-        <div className="">
+        <div
+          className="lg:py-20 py-10"
+          style={{
+            backgroundColor: surfaceColor,
+          }}
+        >
           <section
             className="grid mx-auto grid-cols-1 gap-10 rounded-3xl lg:grid-cols-3 lg:py- py- lg:px-0 px-4"
             style={{
@@ -627,7 +571,10 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
       |* ACADEMIC PROGRESS SECTION
       |* =====================================*/}
       {isSectionEnabled("academic") && (
-        <section className="">
+        <section
+          className="lg:py-20 py-10"
+          style={{ backgroundColor: accentColor }}
+        >
           <div
             id="academics"
             className="lg:rounded-none rounded-3xl mx-auto lg:px-0 px-4"
@@ -699,7 +646,10 @@ const ModernTheme = ({ settings, themes, notices }: ModernThemeProps) => {
       |* ADMISSION CALL TO ACTION SECTION
       |* =====================================*/}
       {features?.admissions && (
-        <section className="bg-emerald-500s">
+        <section
+          className="lg:py-20 py-10"
+          style={{ backgroundColor: surfaceColor }}
+        >
           <div
             id="admissions"
             className="mx-auto"

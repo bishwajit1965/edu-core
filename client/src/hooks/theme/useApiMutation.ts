@@ -13,6 +13,7 @@ type MutationPayload = {
   payload?: Parameters<typeof createTheme>[0];
   previewFile?: File;
   slideFiles?: File[];
+  headerImageFile?: File;
 };
 
 export const useApiMutation = ({
@@ -43,16 +44,17 @@ export const useApiMutation = ({
     payload,
     previewFile,
     slideFiles = [],
+    headerImageFile,
   }: MutationPayload) => {
     if (method === "create") {
       if (!payload) throw new Error("A payload is required to create a theme");
-      return createTheme(payload, previewFile, slideFiles);
+      return createTheme(payload, previewFile, slideFiles, headerImageFile);
     }
     if (method === "update") {
       if (id === undefined || !payload) {
         throw new Error("An id and payload are required to update a theme");
       }
-      return updateTheme(id, payload, previewFile, slideFiles);
+      return updateTheme(id, payload, previewFile, slideFiles, headerImageFile);
     }
     if (id === undefined)
       throw new Error("An id is required to delete a theme");

@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-
 import {
   uploadAdmissionInstructionMedia,
   type IAdmissionAttachment,
@@ -40,7 +39,7 @@ const ALLOWED_FILE_TYPES = [
 const createEmptySection = (): SectionForm => ({
   title: "",
   content: "",
-  attachment: [],
+  attachments: [],
   newFiles: [],
   order: 0,
   isVisible: true,
@@ -104,7 +103,7 @@ const AdmissionInstructionsForm = ({
       initialData.sections?.length
         ? initialData.sections.map((section) => ({
             ...section,
-            attachment: section.attachment || [],
+            attachments: section.attachments || [],
             newFiles: [],
           }))
         : [createEmptySection()],
@@ -272,7 +271,7 @@ const AdmissionInstructionsForm = ({
         index === sectionIndex
           ? {
               ...section,
-              attachment: section.attachment.filter(
+              attachments: section.attachments.filter(
                 (file) => file.publicId !== publicId,
               ),
             }
@@ -430,7 +429,7 @@ const AdmissionInstructionsForm = ({
           ...sectionData,
           title: section.title.trim(),
           content: section.content.trim(),
-          attachment: [...(section.attachment || []), ...sectionAttachments],
+          attachments: [...(section.attachments || []), ...sectionAttachments],
           order: index,
         };
       });
@@ -605,13 +604,13 @@ const AdmissionInstructionsForm = ({
                 </div>
               ))}
 
-              {section.attachment.length > 0 && (
+              {section.attachments.length > 0 && (
                 <div className="space-y-2 rounded-md bg-base-200 p-3">
                   <p className="text-sm font-medium">
                     Existing Section Attachments
                   </p>
 
-                  {section.attachment.map((file) => (
+                  {section.attachments.map((file) => (
                     <div
                       key={file.publicId}
                       className="flex items-center justify-between gap-3"
@@ -814,7 +813,7 @@ const AdmissionInstructionsForm = ({
 
         <Button type="submit" disabled={submitting} size="sm">
           {submitting ? (
-            <LucideIcon.Loader size={16} />
+            <LucideIcon.Loader size={16} className="animate-spin" />
           ) : initialData ? (
             <LucideIcon.Edit size={16} />
           ) : (

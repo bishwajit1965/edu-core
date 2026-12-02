@@ -243,7 +243,7 @@ const AdmissionInstructionManagementPage = () => {
         header: "Status",
         cell: (instruction) => (
           <span
-            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center rounded-full w-24 px-2 py-1 text-xs font-semibold ${
               instruction.isPublished
                 ? "bg-success/10 text-success"
                 : "bg-error/10 text-error"

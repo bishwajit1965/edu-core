@@ -10,6 +10,8 @@ import {
   ShieldUser,
   LucideUserCog,
   LucideFileBraces,
+  LucideCamera,
+  LucideGraduationCap,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 interface SideNavProps {
@@ -62,34 +64,46 @@ const SideNav = ({ onNavigate }: SideNavProps) => {
       icon: <Palette size={size} />,
     },
     {
-      id: 7,
+      id: 8,
       name: "Subjects",
       path: "/admin/dashboard/subject-configuration-management",
       icon: <BookOpen size={size} />,
     },
     {
-      id: 8,
+      id: 9,
       name: "Roles",
       path: "/admin/dashboard/role-management",
       icon: <LucideSettings size={size} />,
     },
     {
-      id: 9,
+      id: 10,
       name: "Permission",
       path: "/admin/dashboard/permission-management",
       icon: <ShieldCheck size={size} />,
     },
     {
-      id: 10,
+      id: 11,
       name: "Admission Instructions",
       path: "/admin/dashboard/admission-instruction-management",
       icon: <LucideFileBraces size={size} />,
     },
     {
-      id: 11,
+      id: 12,
       name: "Roles & Permission",
       path: "/admin/dashboard/role-permission-management",
       icon: <ShieldUser size={size} />,
+    },
+    {
+      id: 13,
+      name: "Gallery",
+      path: "/admin/dashboard/gallery-management",
+      icon: <LucideCamera size={size} />,
+    },
+    {
+      id: 14,
+      name: "Testimonial",
+      path: "/admin/dashboard/testimonial-management",
+      icon: <LucideGraduationCap size={size} />,
     },
   ];
 

@@ -79,6 +79,16 @@ const NavBar = ({
       name: "Student Portal",
       path: "/student-portal/student/login",
     },
+    {
+      id: 7,
+      name: "Gallery",
+      path: "/gallery",
+    },
+    {
+      id: 8,
+      name: "Admission",
+      path: "/admission-info",
+    },
   ];
   return (
     <div

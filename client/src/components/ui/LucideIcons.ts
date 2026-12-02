@@ -174,6 +174,8 @@ import {
   ChevronRight,
   Calculator,
   CalculatorIcon,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 
 // Central registry
@@ -189,6 +191,8 @@ export const LucideIcon = {
   ArrowBigLeft,
   ArrowBigRightDash,
   ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
   BanknoteArrowDown,
   BanknoteArrowUp,
   Calendar,

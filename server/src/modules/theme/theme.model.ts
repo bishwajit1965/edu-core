@@ -19,6 +19,20 @@ const themePreviewSchema = new Schema(
   { _id: false },
 );
 
+const themeHeaderImageSchema = new Schema(
+  {
+    url: { type: String, required: true, trim: true },
+    publicId: { type: String, required: true, trim: true },
+    resourceType: {
+      type: String,
+      enum: ["image"],
+      default: "image",
+    },
+    format: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
 const themeImageSchema = new Schema(
   {
     url: { type: String, required: true, trim: true },
@@ -105,6 +119,10 @@ const themeHeaderSchema = new Schema(
       type: String,
       enum: Object.values(THEME_HEADER_LAYOUT),
       default: THEME_HEADER_LAYOUT.CLASSIC,
+    },
+    image: {
+      type: themeHeaderImageSchema,
+      default: undefined,
     },
     sticky: { type: Boolean, default: true },
     showTopBar: { type: Boolean, default: true },

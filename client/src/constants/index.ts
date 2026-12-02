@@ -1,0 +1,12 @@
+export * from "./auth.constant.js";
+export * from "./gallery.constant.js";
+export * from "./notice.constant.js";
+export * from "./admission.instructions.constant.js";
+export * from "./academic.constant.js";
+
+// ============ USAGE IN REQUIRED FRONTEND FILES ============
+// import {
+//   GALLERY_GROUP,
+//   GALLERY_GROUP_OPTIONS,
+//   type GalleryGroup,
+// } from "@/constants";

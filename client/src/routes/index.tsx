@@ -40,6 +40,10 @@ import RoleManagementPage from "../pages/admin/role/RoleManagementPage";
 import PermissionManagementPage from "../pages/admin/permission/PermissionManagementPage";
 import RolePermissionManagementPage from "../pages/admin/rolePermissionManagement/RolePermissionManagementPage";
 import AdmissionInstructionManagementPage from "../pages/admin/admissionInstructionmanagementPage/AdmissionInstructionManagementPage";
+import GalleryManagementPage from "../pages/admin/gallery/GalleryManagementPage";
+import Gallery from "../pages/public/Gallery";
+import AdmissionInformation from "../pages/public/admissionInstruction/AdmissionInformation";
+import TestimonialManagementPage from "../pages/admin/testimonialManagement/TestimonialmanagementPage";
 
 export const router = createBrowserRouter([
   // MAIN LAYOUT
@@ -84,6 +88,16 @@ export const router = createBrowserRouter([
         path: "/profile",
         element: <Profile />,
         handle: { title: "My Profile" },
+      },
+      {
+        path: "/gallery",
+        element: <Gallery />,
+        handle: { title: "Gallery" },
+      },
+      {
+        path: "/admission-info/:academicSession?",
+        element: <AdmissionInformation />,
+        handle: { title: "Admission Instructions" },
       },
       {
         path: "*",
@@ -260,6 +274,16 @@ export const router = createBrowserRouter([
         path: "/admin/dashboard/admission-instruction-management",
         element: <AdmissionInstructionManagementPage />,
         handle: { title: "Admission Instruction Management" },
+      },
+      {
+        path: "/admin/dashboard/gallery-management",
+        element: <GalleryManagementPage />,
+        handle: { title: "Gallery Album Management" },
+      },
+      {
+        path: "/admin/dashboard/testimonial-management",
+        element: <TestimonialManagementPage />,
+        handle: { title: "Testimonial Management" },
       },
       {
         path: "*",

@@ -13,6 +13,8 @@ import PermissionRouter from "./permission";
 import RoleRouter from "./role";
 import RolePermissionRouter from "./rolePermissionAssignment";
 import AdmissionInstructionsRoutes from "./admissionInstructions";
+import GalleryRoutes from "./gallery";
+import TestimonialRoutes from "./testimonial";
 
 const router = Router();
 
@@ -44,5 +46,9 @@ router.use("/roles", RoleRouter);
 router.use("/role-permissions", RolePermissionRouter);
 
 router.use("/admission-instructions", AdmissionInstructionsRoutes);
+
+router.use("/gallery-images", GalleryRoutes);
+
+router.use("/testimonials", TestimonialRoutes);
 
 export default router;

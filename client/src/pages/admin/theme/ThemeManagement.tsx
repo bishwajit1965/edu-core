@@ -181,7 +181,6 @@ const ThemeManagement = () => {
       loadingMessage="Loading themes..."
     >
       <PageHeader
-        title="Theme Management"
         description="Create, edit, preview, and manage institutional homepage themes."
         actions={
           <div className="lg:flex flex-1 grid items-center gap-2">

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { useState } from "react";
 import SearchBox from "./SearchBox";
 import { LucideIcon } from "../ui/LucideIcons.js";
-import { useState } from "react";
 
 export interface DataTableColumn<T> {
   header: string;
@@ -45,43 +45,86 @@ const DataTable = <T,>({
   pageSizeOptions = [10, 25, 50],
   defaultPageSize = 10,
 }: DataTableProps<T>) => {
+  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-
   const [pageSize, setPageSize] = useState(defaultPageSize);
 
-  const totalRecords = data.length;
+  // Sorting
+  const [sortKey, setSortKey] = useState<keyof T | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
+  const handleSort = (key: keyof T) => {
+    if (sortKey === key) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDirection("asc");
+    }
+
+    setCurrentPage(1);
+  };
+
+  // Sort data without mutating the original array
+  const sortedData = [...data].sort((a, b) => {
+    if (!sortKey) return 0;
+
+    const valueA = a[sortKey];
+    const valueB = b[sortKey];
+
+    // Keep missing values at the bottom
+    if (valueA == null && valueB == null) return 0;
+    if (valueA == null) return 1;
+    if (valueB == null) return -1;
+
+    let comparison: number;
+
+    if (typeof valueA === "number" && typeof valueB === "number") {
+      comparison = valueA - valueB;
+    } else if (valueA instanceof Date && valueB instanceof Date) {
+      comparison = valueA.getTime() - valueB.getTime();
+    } else {
+      comparison = String(valueA).localeCompare(String(valueB), undefined, {
+        numeric: true,
+        sensitivity: "base",
+      });
+    }
+
+    return sortDirection === "asc" ? comparison : -comparison;
+  });
+
+  // Pagination calculations
+  const totalRecords = sortedData.length;
   const totalPages = Math.ceil(totalRecords / pageSize);
 
   const activePage = Math.min(currentPage, Math.max(totalPages, 1));
 
   const startIndex = (activePage - 1) * pageSize;
-
   const endIndex = Math.min(startIndex + pageSize, totalRecords);
 
-  const paginatedData = data.slice(startIndex, endIndex);
+  const paginatedData = sortedData.slice(startIndex, endIndex);
 
   return (
     <div className="w-full space-y-4">
       {/* Search */}
       {onSearchChange && (
         <div className="flex flex-wrap lg:gap-0 gap-4 items-center justify-between">
-          <div className="">
+          <div>
             {labelText && (
-              <>
-                <h1 className="lg:text-xl test-lg font-extrabold flex items-center gap-x-1.5 text-gray-600">
-                  {icon != null && <span className="shrink-0">{icon}</span>}
-                  <span>{labelText}</span>
-                  {dataLength != null && (
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-light bg-blue-800 text-white border border-gray-400 shadow">
-                      {dataLength}
-                    </span>
-                  )}
-                </h1>
-              </>
+              <h1 className="lg:text-xl test-lg font-extrabold flex items-center gap-x-1.5 text-gray-600">
+                {icon != null && <span className="shrink-0">{icon}</span>}
+
+                <span>{labelText}</span>
+
+                {dataLength != null && (
+                  <span className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-light bg-blue-800 text-white border border-gray-400 shadow">
+                    {dataLength}
+                  </span>
+                )}
+              </h1>
             )}
           </div>
-          <div className="">
+
+          <div>
             <SearchBox
               value={searchValue ?? ""}
               onChange={(value) => {
@@ -104,6 +147,7 @@ const DataTable = <T,>({
           <thead className="bg-base-200 text-base-content/70">
             <tr>
               <th className="pl-2">#</th>
+
               {columns.map((column, index) => (
                 <th
                   key={index}
@@ -111,14 +155,32 @@ const DataTable = <T,>({
                     column.className ?? ""
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div
+                    className={`flex items-center gap-2 ${
+                      column.sortable && column.accessorKey
+                        ? "cursor-pointer select-none"
+                        : ""
+                    }`}
+                    onClick={() => {
+                      if (column.sortable && column.accessorKey) {
+                        handleSort(column.accessorKey);
+                      }
+                    }}
+                  >
                     {column.header}
 
                     {column.sortable && (
-                      <LucideIcon.ArrowUpDown
-                        size={14}
-                        className="text-base-content/40"
-                      />
+                      <span className="text-base-content/40">
+                        {sortKey === column.accessorKey ? (
+                          sortDirection === "asc" ? (
+                            <LucideIcon.ArrowUp size={14} />
+                          ) : (
+                            <LucideIcon.ArrowDown size={14} />
+                          )
+                        ) : (
+                          <LucideIcon.ArrowUpDown size={14} />
+                        )}
+                      </span>
                     )}
                   </div>
                 </th>
@@ -140,6 +202,7 @@ const DataTable = <T,>({
                   className="hover:bg-base-200/50 transition-colors"
                 >
                   <td className="pl-2">{startIndex + index + 1}</td>
+
                   {columns.map((column, index) => (
                     <td
                       key={index}
@@ -165,7 +228,7 @@ const DataTable = <T,>({
             ) : (
               <tr>
                 <td
-                  colSpan={columns.length + (actions ? 1 : 0)}
+                  colSpan={columns.length + (actions ? 1 : 0) + 1}
                   className="px-4 py-10 text-center text-base-content/50"
                 >
                   {emptyMessage}
@@ -175,6 +238,7 @@ const DataTable = <T,>({
           </tbody>
         </table>
       </div>
+
       {/* Pagination */}
       {totalRecords > 0 && (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

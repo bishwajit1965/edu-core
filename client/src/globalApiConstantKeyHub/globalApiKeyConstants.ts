@@ -4,4 +4,5 @@ export const GLOBAL_API_KEY_CONSTANTS = {
   ROLE: ["admin", "roles"],
   ROLE_PERMISSION: ["admin", "role-permissions"],
   USER: ["admin", "users"],
+  GALLERY: ["admin", "gallery-images"],
 } as const;
