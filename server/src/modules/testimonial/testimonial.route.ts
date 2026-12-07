@@ -114,4 +114,21 @@ router.patch(
   TestimonialController.revokeTestimonial,
 );
 
+// Soft delete a draft testimonial
+router.delete(
+  "/:id",
+  ...adminOnly,
+  validateRequest(TestimonialValidation.testimonialIdSchema),
+  TestimonialController.deleteTestimonial,
+);
+
+// Generate PDF
+// Generate testimonial PDF
+router.get(
+  "/:id/pdf",
+  ...adminOnly,
+  validateRequest(TestimonialValidation.testimonialIdSchema),
+  TestimonialController.generateTestimonialPDF,
+);
+
 export const TestimonialRoutes = router;

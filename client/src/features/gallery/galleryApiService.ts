@@ -189,19 +189,3 @@ export const getPublicGallery = async (
 
   return response.data.data;
 };
-
-// Get published galleries
-// export const getPublicGallery = async (
-//   group?: GalleryGroup,
-//   page = 1,
-//   limit = 12,
-// ): Promise<IGallery[]> => {
-//   const response = await axiosInstance.get<ApiResponse<IGallery[]>>(
-//     `${GALLERY_ENDPOINT}/public`,
-//     {
-//       params: group ? { group, page, limit } : undefined,
-//     },
-//   );
-
-//   return response.data.data;
-// };

@@ -36,16 +36,22 @@ const studentSnapshotSchema = new Schema(
       type: studentPhotoSnapshotSchema,
       default: null,
     },
+    dateOfBirth: { type: Date, default: null },
+    gender: { type: String, trim: true, default: "" },
+    studentEmail: { type: String, trim: true, default: "" },
+    birthRegistrationNumber: { type: String, trim: true, default: "" },
     fatherName: {
       type: String,
       trim: true,
       default: "",
     },
+    fatherOccupation: { type: String, trim: true, default: "" },
     motherName: {
       type: String,
       trim: true,
       default: "",
     },
+    motherOccupation: { type: String, trim: true, default: "" },
     studentId: {
       type: String,
       trim: true,
@@ -71,6 +77,7 @@ const studentSnapshotSchema = new Schema(
       trim: true,
       default: "",
     },
+    section: { type: String, trim: true, default: "" },
     department: {
       type: String,
       trim: true,
@@ -91,6 +98,11 @@ const studentSnapshotSchema = new Schema(
       trim: true,
       default: "",
     },
+    boardRollNumber: { type: String, trim: true, default: "" },
+    registrationYear: { type: Number, default: null },
+    educationBoard: { type: String, trim: true, default: "" },
+    presentAddress: { type: String, trim: true, default: "" },
+    permanentAddress: { type: String, trim: true, default: "" },
     admissionDate: {
       type: Date,
       default: null,

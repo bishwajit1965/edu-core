@@ -279,6 +279,78 @@ const revokeTestimonial = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// --------------------------------------------------
+// Soft delete testimonial
+// --------------------------------------------------
+
+const deleteTestimonial = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const userId = req.user?._id;
+
+  if (typeof id !== "string") {
+    throw new AppError(400, "Invalid testimonial ID");
+  }
+
+  if (!userId) {
+    throw new AppError(401, "Unauthorized user");
+  }
+
+  const result = await TestimonialServices.deleteTestimonialService(
+    id,
+    userId.toString(),
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Testimonial soft deleted successfully!",
+    data: result,
+  });
+});
+
+// --------------------------------------------------
+// Generate PDF testimonial
+// --------------------------------------------------
+
+const generateTestimonialPDF = catchAsync(
+  async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    if (typeof id !== "string") {
+      throw new AppError(400, "Invalid testimonial ID");
+    }
+
+    const result = await TestimonialServices.issueTestimonialPdfService(
+      id,
+      req.user?._id?.toString() as string,
+    );
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: result.alreadyIssued
+        ? "Previously issued testimonial PDF retrieved."
+        : "Testimonial PDF issued successfully.",
+      data: result,
+    });
+  },
+);
+// const generateTestimonialPDF = catchAsync(
+//   async (req: Request, res: Response) => {
+//     const { id } = req.params;
+
+//     if (typeof id !== "string") {
+//       throw new AppError(400, "Invalid testimonial ID");
+//     }
+
+//     const pdfBuffer = await TestimonialServices.issueTestimonialPdfService(
+//       id,
+//       req.user?._id?.toString() as string,
+//     );
+
+//     res.redirect(pdfBuffer.url);
+//   },
+// );
+
 export const TestimonialController = {
   createTestimonial,
   getAllTestimonials,
@@ -292,4 +364,6 @@ export const TestimonialController = {
   unpublishTestimonial,
   cancelTestimonial,
   revokeTestimonial,
+  deleteTestimonial,
+  generateTestimonialPDF,
 };

@@ -29,7 +29,7 @@ const PageHeader = ({
     .at(-1)?.title;
 
   return (
-    <header className="sticky top-16 z-20 mb-6 isolate overflow-hidden rounded-lg border border-gray-300 lg:p-4 sm:p-2 bg-gray-100 text-slate-800 shadow-sm">
+    <header className="sticky top-14 z-20 mb-6 isolate overflow-hidden rounded-lg border border-gray-300 lg:p-4 sm:p-2 bg-base-200 text-slate-800 shadow-sm">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-12 -top-24 z-0 h-64 w-64 rounded-full border border-white/10"
@@ -63,7 +63,7 @@ const PageHeader = ({
         </div>
 
         {actions && (
-          <div className="lg:flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 justify-end py-1">
             {dataLength && (
               <div className="aura text-emerald-600 border border-base-content/10 shadow-sm">
                 <div className="card bg-base-100 text-base-content">

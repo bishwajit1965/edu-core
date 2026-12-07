@@ -65,6 +65,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 
   warning:
     "bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-500",
+
   danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
 
   outline:

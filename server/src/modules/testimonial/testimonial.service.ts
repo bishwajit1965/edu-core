@@ -12,6 +12,11 @@ import {
 import type { ITestimonial } from "./testimonial.interface.js";
 import { USER_ROLE } from "../auth/auth.constant.js";
 
+import { randomBytes, createHash } from "crypto";
+import { InstitutionSettings } from "../institution-settings/institution-settings.model.js";
+import { uploadMedia } from "../media/media.service.js";
+import { generateTestimonialPdf } from "./testimonial.pdf.js";
+
 // --------------------------------------------------
 // Types
 // --------------------------------------------------
@@ -124,6 +129,22 @@ const getProgrammeConfiguration = (className: string) => {
   }
 
   return result;
+};
+
+const generateTestimonialSecurityCode = () => {
+  const securityCode = randomBytes(32).toString("hex");
+
+  const securityCodeHash = createHash("sha256")
+    .update(securityCode)
+    .digest("hex");
+
+  return { securityCode, securityCodeHash };
+};
+
+const generateTestimonialSerialNumber = (id: string) => {
+  const year = new Date().getFullYear();
+
+  return `TC-${year}-${id.slice(-8).toUpperCase()}`;
 };
 
 // --------------------------------------------------
@@ -287,17 +308,31 @@ const createTestimonialService = async (
         }
       : null,
 
+    dateOfBirth: student.dateOfBirth || null,
+    gender: student.gender || "",
+    studentEmail: student.studentEmail || "",
+    birthRegistrationNumber: student.birthRegistrationNumber || "",
     fatherName: student.fatherName || "",
+    fatherOccupation: student.fatherOccupation || "",
     motherName: student.motherName || "",
+    motherOccupation: student.motherOccupation || "",
     studentId: student.studentId,
     roll: academicRecord.rollNumber || "",
     registrationNumber: student.boardRegistrationNumber || "",
     className: academicRecord.className,
     group: academicRecord.group || "",
+    section: academicRecord.section || "",
     department: "",
     academicSession: academicRecord.academicSession,
     examination: examination || "",
     result: result || "",
+    boardRollNumber: student.boardRollNumber || "",
+    ...(student.registrationYear !== undefined
+      ? { registrationYear: student.registrationYear }
+      : {}),
+    educationBoard: student.educationBoard || "",
+    presentAddress: student.presentAddress || "",
+    permanentAddress: student.permanentAddress || "",
     admissionDate: student.admissionDate || null,
     leavingDate: leavingDate || null,
   };
@@ -414,7 +449,6 @@ const updateTestimonialService = async (
   if (payload.testimonialContent !== undefined) {
     testimonial.testimonialContent = payload.testimonialContent;
   }
-
   testimonial.updatedBy = updatedBy;
 
   await testimonial.save();
@@ -720,6 +754,298 @@ const revokeTestimonialService = async (
 };
 
 // --------------------------------------------------
+// SOFT DELETE draft testimonial
+// --------------------------------------------------
+
+const deleteTestimonialService = async (id: string, userId: string) => {
+  const deletedBy = validateUserId(userId);
+  const testimonial = await getTestimonialOrThrow(id);
+
+  if (testimonial.status !== TESTIMONIAL_STATUS.DRAFT) {
+    throw new AppError(400, "Only draft testimonials can be deleted.");
+  }
+
+  testimonial.isDeleted = true;
+  testimonial.updatedBy = deletedBy;
+
+  await testimonial.save();
+
+  return testimonial;
+};
+
+// --------------------------------------------------
+// Issue official testimonial PDF
+// --------------------------------------------------
+
+const issueTestimonialPdfService = async (id: string, userId: string) => {
+  const issuedBy = validateUserId(userId);
+
+  // Check testimonial
+  const testimonial = await getTestimonialOrThrow(id);
+
+  if (testimonial.status !== TESTIMONIAL_STATUS.APPROVED) {
+    throw new AppError(400, "Only approved testimonials can be issued.");
+  }
+
+  if (!testimonial.isPublished) {
+    throw new AppError(400, "Publish the testimonial before issuing its PDF.");
+  }
+
+  // Reuse previously issued PDF
+  if (testimonial.issuedDocument?.url) {
+    return {
+      url: testimonial.issuedDocument.url,
+      serialNumber: testimonial.serialNumber,
+      issuedAt: testimonial.issuedDocument.issuedAt,
+      alreadyIssued: true,
+    };
+  }
+
+  // Generate serial and security code
+  const serialNumber =
+    testimonial.serialNumber || generateTestimonialSerialNumber(id);
+
+  const { securityCode, securityCodeHash } = generateTestimonialSecurityCode();
+
+  /*
+   * Atomically reserve issuance.
+   *
+   * This prevents two simultaneous Print requests from
+   * generating two official PDFs for the same testimonial.
+   */
+  // const reservedTestimonial = await Testimonial.findOneAndUpdate(
+  //   {
+  //     _id: id,
+  //     isDeleted: false,
+  //     status: TESTIMONIAL_STATUS.APPROVED,
+  //     isPublished: true,
+  //     "issuedDocument.url": { $exists: false },
+  //     $or: [
+  //       { "issuedDocument.url": { $exists: false } },
+  //       { "issuedDocument.url": null },
+  //       // { securityCodeHash: null },
+  //       // { securityCodeHash: { $exists: false } },
+  //     ],
+  //   },
+  //   {
+  //     $set: {
+  //       serialNumber,
+  //       securityCodeHash,
+  //     },
+  //   },
+  //   {
+  //     new: true,
+  //   },
+  // );
+
+  const reservedTestimonial = await Testimonial.findOneAndUpdate(
+    {
+      _id: id,
+      isDeleted: false,
+      status: TESTIMONIAL_STATUS.APPROVED,
+      isPublished: true,
+
+      $and: [
+        {
+          $or: [
+            { "issuedDocument.url": { $exists: false } },
+            { "issuedDocument.url": null },
+          ],
+        },
+        {
+          $or: [
+            { securityCodeHash: null },
+            { securityCodeHash: { $exists: false } },
+          ],
+        },
+      ],
+    },
+    {
+      $set: {
+        serialNumber,
+        securityCodeHash,
+      },
+    },
+    {
+      new: true,
+    },
+  );
+
+  if (!reservedTestimonial) {
+    // Another request may have completed issuance.
+    const latestTestimonial = await Testimonial.findById(id);
+
+    if (latestTestimonial?.issuedDocument?.url) {
+      return {
+        url: latestTestimonial.issuedDocument.url,
+        serialNumber: latestTestimonial.serialNumber,
+        issuedAt: latestTestimonial.issuedDocument.issuedAt,
+        alreadyIssued: true,
+      };
+    }
+
+    throw new AppError(
+      409,
+      "Testimonial PDF issuance is already in progress. Please try again shortly.",
+    );
+  }
+
+  try {
+    // Institution settings
+    const settings = await InstitutionSettings.findOne().lean();
+
+    if (!settings) {
+      throw new AppError(404, "Institution settings not found.");
+    }
+
+    const principal = settings.leadershipMessages?.leaders?.find(
+      (leader) => leader.role === "PRINCIPAL" && leader.isActive,
+    );
+
+    if (!principal?.name) {
+      throw new AppError(
+        404,
+        "Active Principal information not found in institution settings.",
+      );
+    }
+
+    const institution = {
+      name: settings.institution.name,
+      address: settings.institution.address,
+      phone: settings.institution.phone || "",
+      email: settings.institution.email || "",
+      website: settings.institution.website || "",
+      logo: settings.branding.logo || "",
+    };
+
+    // Public verification URL.
+    // Configure this environment variable with your public verification page URL.
+    const verificationBaseUrl =
+      process.env.TESTIMONIAL_VERIFICATION_BASE_URL ||
+      "http://localhost:5173/verify-testimonial";
+
+    if (!verificationBaseUrl) {
+      throw new AppError(
+        500,
+        "TESTIMONIAL_VERIFICATION_BASE_URL is not configured.",
+      );
+    }
+
+    const verificationUrl = new URL(verificationBaseUrl);
+
+    verificationUrl.searchParams.set("serial", serialNumber);
+    verificationUrl.searchParams.set("code", securityCode);
+
+    // Prepare PDF data
+    const pdfBuffer = await generateTestimonialPdf({
+      serialNumber,
+      testimonialContent: reservedTestimonial.testimonialContent,
+
+      studentSnapshot: {
+        name: reservedTestimonial.studentSnapshot.name,
+        photo: reservedTestimonial.studentSnapshot.photo?.url ?? "",
+        fatherName: reservedTestimonial.studentSnapshot.fatherName ?? "",
+        motherName: reservedTestimonial.studentSnapshot.motherName ?? "",
+        studentId: reservedTestimonial.studentSnapshot.studentId ?? "",
+        roll: reservedTestimonial.studentSnapshot.roll ?? "",
+        registrationNumber:
+          reservedTestimonial.studentSnapshot.registrationNumber ?? "",
+        className: reservedTestimonial.studentSnapshot.className ?? "",
+        group: reservedTestimonial.studentSnapshot.group ?? "",
+        academicSession: reservedTestimonial.studentSnapshot.academicSession,
+        examination: reservedTestimonial.studentSnapshot.examination ?? "",
+        result: reservedTestimonial.studentSnapshot.result ?? "",
+        educationBoard:
+          reservedTestimonial.studentSnapshot.educationBoard ?? "",
+        presentAddress:
+          reservedTestimonial.studentSnapshot.presentAddress ?? "",
+        permanentAddress:
+          reservedTestimonial.studentSnapshot.permanentAddress ?? "",
+        leavingDate: reservedTestimonial.studentSnapshot.leavingDate
+          ? new Date(
+              reservedTestimonial.studentSnapshot.leavingDate,
+            ).toLocaleDateString("en-GB")
+          : "",
+      },
+
+      subjects: reservedTestimonial.subjects.map((subject) => ({
+        subjectCode: subject.subjectCode || "",
+        subjectName: subject.subjectName || "",
+        subjectType: subject.subjectType || "",
+      })),
+
+      institution,
+      principalName: principal.name,
+      verificationUrl: verificationUrl.toString(),
+    });
+
+    // Upload generated PDF using your existing media service.
+    const uploadedPdf = await uploadMedia(
+      {
+        fieldname: "file",
+        originalname: `${serialNumber}.pdf`,
+        encoding: "7bit",
+        mimetype: "application/pdf",
+        buffer: pdfBuffer,
+        size: pdfBuffer.length,
+        destination: "",
+        filename: `${serialNumber}.pdf`,
+        path: "",
+        stream: undefined as never,
+      } as Express.Multer.File,
+      {
+        folder: "educore/testimonials",
+        resourceType: "raw",
+        allowedMimeTypes: ["application/pdf"],
+        maxFileSizeBytes: 10 * 1024 * 1024,
+      },
+    );
+
+    // Save permanent issuance metadata.
+    reservedTestimonial.issuedDocument = {
+      url: uploadedPdf.url,
+      publicId: uploadedPdf.publicId,
+      resourceType: "raw",
+      format: "pdf",
+      size: uploadedPdf.bytes ?? null,
+      issuedAt: new Date(),
+      issuedBy,
+    };
+
+    reservedTestimonial.updatedBy = issuedBy;
+
+    await reservedTestimonial.save();
+
+    return {
+      url: uploadedPdf.url,
+      serialNumber,
+      issuedAt: reservedTestimonial.issuedDocument!.issuedAt,
+      alreadyIssued: false,
+    };
+  } catch (error) {
+    // Release the reservation if generation or upload fails.
+
+    await Testimonial.updateOne(
+      {
+        _id: id,
+        securityCodeHash,
+        $or: [
+          { "issuedDocument.url": { $exists: false } },
+          { "issuedDocument.url": null },
+        ],
+      },
+      {
+        $unset: {
+          securityCodeHash: 1,
+        },
+      },
+    );
+
+    throw error;
+  }
+};
+
+// --------------------------------------------------
 // Exports
 // --------------------------------------------------
 
@@ -736,4 +1062,6 @@ export const TestimonialServices = {
   unpublishTestimonialService,
   cancelTestimonialService,
   revokeTestimonialService,
+  deleteTestimonialService,
+  issueTestimonialPdfService,
 };

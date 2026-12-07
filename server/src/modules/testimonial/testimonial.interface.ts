@@ -23,17 +23,29 @@ export interface ITestimonialStudentPhoto {
 export interface ITestimonialStudentSnapshot {
   name: string;
   photo?: ITestimonialStudentPhoto | null;
+  dateOfBirth?: Date | null;
+  gender?: string;
+  studentEmail?: string;
+  birthRegistrationNumber?: string;
   fatherName?: string;
+  fatherOccupation?: string;
   motherName?: string;
+  motherOccupation?: string;
   studentId?: string;
   roll?: string;
   registrationNumber?: string;
   className?: string;
   group?: string;
+  section?: string;
   department?: string;
   academicSession: string;
   examination?: string;
   result?: string;
+  boardRollNumber?: string;
+  registrationYear?: number;
+  educationBoard?: string;
+  presentAddress?: string;
+  permanentAddress?: string;
   admissionDate?: Date | null;
   leavingDate?: Date | null;
 }

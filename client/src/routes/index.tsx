@@ -39,11 +39,12 @@ import NotFound from "../pages/notFoundPage/NotFound";
 import RoleManagementPage from "../pages/admin/role/RoleManagementPage";
 import PermissionManagementPage from "../pages/admin/permission/PermissionManagementPage";
 import RolePermissionManagementPage from "../pages/admin/rolePermissionManagement/RolePermissionManagementPage";
-import AdmissionInstructionManagementPage from "../pages/admin/admissionInstructionmanagementPage/AdmissionInstructionManagementPage";
+
 import GalleryManagementPage from "../pages/admin/gallery/GalleryManagementPage";
 import Gallery from "../pages/public/Gallery";
 import AdmissionInformation from "../pages/public/admissionInstruction/AdmissionInformation";
-import TestimonialManagementPage from "../pages/admin/testimonialManagement/TestimonialmanagementPage";
+import TestimonialManagementPage from "../pages/admin/testimonialManagement/TestimonialManagementPage";
+import AdmissionInstructionManagementPage from "../pages/admin/admissionInstructionmanagementPage/AdmissionInstructionManagementPage";
 
 export const router = createBrowserRouter([
   // MAIN LAYOUT
