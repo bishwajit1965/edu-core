@@ -4,6 +4,7 @@ export * from "./notice.constant.js";
 export * from "./admission.instructions.constant.js";
 export * from "./academic.constant.js";
 export * from "./testimonialConstants.js";
+export * from "./academic.programme.constants.js";
 
 // ============ USAGE IN REQUIRED FRONTEND FILES ============
 // import {

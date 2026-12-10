@@ -12,6 +12,9 @@ import {
   LucideFileBraces,
   LucideCamera,
   LucideGraduationCap,
+  BookOpenCheckIcon,
+  ClipboardListIcon,
+  LucideCertificate,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 interface SideNavProps {
@@ -103,7 +106,25 @@ const SideNav = ({ onNavigate }: SideNavProps) => {
       id: 14,
       name: "Testimonial",
       path: "/admin/dashboard/testimonial-management",
+      icon: <LucideCertificate size={size} />,
+    },
+    {
+      id: 15,
+      name: "Academic Programme",
+      path: "/admin/dashboard/academic-programme-management",
       icon: <LucideGraduationCap size={size} />,
+    },
+    {
+      id: 16,
+      name: "Admission Programme",
+      path: "/admin/dashboard/admission-programme-management",
+      icon: <BookOpenCheckIcon size={size} />,
+    },
+    {
+      id: 17,
+      name: "Application Programme",
+      path: "/admin/dashboard/student-application-management",
+      icon: <ClipboardListIcon size={size} />,
     },
   ];
 
@@ -121,10 +142,10 @@ const SideNav = ({ onNavigate }: SideNavProps) => {
                 end={item.path === "/admin/dashboard"}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 p-2 rounded transition ${
+                  `flex items-center gap-3 p-2 rounded transition text-sm ${
                     isActive
-                      ? "bg-slate-200 text-slate-900"
-                      : "hover:bg-slate-300 hover:text-slate-900"
+                      ? "bg-slate-200 text-slate-900 text-sm"
+                      : "hover:bg-slate-300 hover:text-slate-900 text-sm"
                   }`
                 }
               >

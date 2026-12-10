@@ -1,0 +1,381 @@
+import { useMemo, useState, type FormEvent } from "react";
+import { ADMIN_QUERY_KEY_CONSTANTS } from "../../../../../components/apiKeyConstants/adminApiKeyConstants/adminQueryKeyConstants.js";
+import Button from "../../../../../components/ui/Button.js";
+import Card from "../../../../../components/ui/Card.js";
+import PageHeader from "../../../../../components/ui/PageHeader.js";
+import QueryStateHandler from "../../../../../components/ui/QueryStateHandler.js";
+import {
+  createAcademicProgramme,
+  getAllAcademicProgrammes,
+  updateAcademicProgramme,
+  type CreateAcademicProgrammePayload,
+  type IAcademicProgramme,
+  type UpdateAcademicProgrammePayload,
+} from "../../../../../features/admission/academicProgrammeApiService.js";
+import { useApiQuery } from "../../../../../hooks/apiQuery/useApiQuery";
+import type { DataTableColumn } from "../../../../../components/ui/DataTable.js";
+import { useQueryClient } from "@tanstack/react-query";
+import DataTable from "../../../../../components/ui/DataTable.js";
+import { LucideIcon } from "../../../../../components/ui/LucideIcons.js";
+import Modal from "../../../../../components/ui/Modal.js";
+import Input from "../../../../../components/ui/Input.js";
+import Select from "../../../../../components/ui/Select.js";
+import { ACADEMIC_PROGRAMME_OPTIONS } from "../../../../../constants/academic.programme.constants.js";
+import Textarea from "../../../../../components/ui/Textarea.js";
+import { useApiMutation } from "../../../../../hooks/apiMutation/useApiMutation.js";
+
+const AcademicProgrammeManagementPage = () => {
+  const queryClient = useQueryClient();
+  const [searchValue, setSearchValue] = useState("");
+  const [isOpenModal, setIsOpenModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedProgramme, setSelectedProgramme] =
+    useState<IAcademicProgramme | null>(null);
+  const programme = selectedProgramme;
+  const isEditing = Boolean(programme);
+
+  const {
+    data: academicProgrammes = [],
+    isLoading,
+    isPending,
+    isError,
+    error,
+  } = useApiQuery({
+    key: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
+    queryFn: getAllAcademicProgrammes,
+  });
+
+  // Create/Update academic programme mutation
+  const academicProgrammeMutation = useApiMutation({
+    method: isEditing && selectedProgramme ? "update" : "create",
+    key: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
+    mutationFn:
+      isEditing && selectedProgramme
+        ? ({ academicId, payload }) =>
+            updateAcademicProgramme(
+              academicId as string,
+              payload as UpdateAcademicProgrammePayload,
+            )
+        : ({ payload }) =>
+            createAcademicProgramme(payload as CreateAcademicProgrammePayload),
+  });
+
+  console.log("ACADEMIC PROGRAMMES", academicProgrammes);
+
+  // INITIAL FORM STATES
+  const initialStates = {
+    name: "",
+    level: "",
+    code: "",
+    description: "",
+  };
+
+  const [formData, setFormData] = useState(initialStates);
+
+  // ===================== CRUD HANDLERS =========================
+  const handleCreateAcademicProgramme = () => {
+    setFormData(initialStates);
+    setIsOpenModal(true);
+    setSelectedProgramme(null);
+  };
+
+  const handleCloseAcademicProgrammeModal = () => {
+    setIsOpenModal(false);
+    setSelectedProgramme(null);
+    setFormData(initialStates);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleEdit = (programme: IAcademicProgramme) => {
+    setFormData({
+      name: programme.name ?? "",
+      code: programme.code ?? "",
+      level: programme.level ?? "",
+      description: programme.description ?? "",
+    });
+    setSelectedProgramme(programme);
+    setIsOpenModal(true);
+  };
+
+  const handleRefetch = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
+    });
+  };
+
+  const onSubmit = async (
+    payload: CreateAcademicProgrammePayload | UpdateAcademicProgrammePayload,
+    academicId?: string,
+  ): Promise<void> => {
+    if (academicId) {
+      await academicProgrammeMutation.mutateAsync({ academicId, payload });
+    } else {
+      await academicProgrammeMutation.mutateAsync({ payload });
+    }
+
+    await handleRefetch();
+    handleCloseAcademicProgrammeModal();
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      if (isEditing && selectedProgramme) {
+        const payload: UpdateAcademicProgrammePayload = {
+          name: formData.name.trim(),
+          code: formData.code.trim(),
+          level:
+            formData.level.trim() as UpdateAcademicProgrammePayload["level"],
+          description: formData.description.trim(),
+        };
+        await onSubmit(payload, selectedProgramme._id);
+      } else {
+        const payload: CreateAcademicProgrammePayload = {
+          name: formData.name.trim(),
+          code: formData.code.trim(),
+          level:
+            formData.level.trim() as CreateAcademicProgrammePayload["level"],
+          description: formData.description.trim(),
+        };
+        await onSubmit(payload);
+      }
+    } catch (error) {
+      console.error("Something went wrong", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const filteredAcademicProgrammes = useMemo(() => {
+    const search = searchValue.toLowerCase().trim();
+    if (!search) return academicProgrammes;
+    return academicProgrammes.filter((programme: IAcademicProgramme) =>
+      [
+        programme.name,
+        programme.code,
+        programme.level,
+        programme.description,
+        programme.isActive ? "active" : "inactive",
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(search),
+    );
+  }, [academicProgrammes, searchValue]);
+
+  // FOR DATA TABLE
+  const columns = useMemo<DataTableColumn<IAcademicProgramme>[]>(
+    () => [
+      {
+        header: "Programme Name",
+        accessorKey: "name",
+        sortable: true,
+      },
+      {
+        header: "Code",
+        accessorKey: "code",
+        sortable: true,
+      },
+      {
+        header: "Description",
+        cell: (programme) => programme.description || "N/A",
+      },
+      {
+        header: "Level",
+        cell: (programme) => programme.level || "N/A",
+      },
+      {
+        header: "Status",
+        cell: (programme) => (
+          <span
+            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+              programme.isActive
+                ? "bg-success/10 text-success"
+                : "bg-error/10 text-error"
+            }`}
+          >
+            {programme.isActive ? "Active" : "Inactive"}
+          </span>
+        ),
+      },
+      {
+        header: "Created Date",
+        cell: (programme) =>
+          programme.createdAt
+            ? new Date(programme.createdAt).toLocaleDateString()
+            : "N/A",
+      },
+    ],
+    [],
+  );
+
+  return (
+    <>
+      <QueryStateHandler
+        isLoading={isLoading}
+        isPending={isPending}
+        isError={isError}
+        error={error}
+        loadingMessage="Loading academic programmes..."
+      >
+        <div className="space-y-4">
+          <PageHeader
+            subject="Academic Programmes"
+            dataLength={academicProgrammes?.length ?? 0}
+            description="Create and manage academic programmes for the institution."
+            actions={
+              <div className="lg:flex flex-1 grid items-center gap-2">
+                <Button
+                  onClick={
+                    isOpenModal
+                      ? handleCloseAcademicProgrammeModal
+                      : handleCreateAcademicProgramme
+                  }
+                  icon={
+                    isOpenModal ? LucideIcon.Eye : LucideIcon.UploadCloudIcon
+                  }
+                  size="xs"
+                >
+                  {isOpenModal
+                    ? "Back to Academic Programme"
+                    : " Add Academic Programme"}
+                </Button>
+              </div>
+            }
+          />
+
+          <Card>
+            <DataTable
+              data={filteredAcademicProgrammes}
+              columns={columns}
+              getRowId={(programme) => programme._id}
+              searchValue={searchValue}
+              onSearchChange={setSearchValue}
+              onSearchClear={() => setSearchValue("")}
+              labelText="Academic programmes"
+              searchPlaceholder="Search programme..."
+              emptyMessage="No programme found."
+              icon={<LucideIcon.List size={19} />}
+              dataLength={academicProgrammes?.length ?? 0}
+              actions={(academicProgramme) => (
+                <>
+                  {/* Buttons will go here */}
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isSubmitting}
+                    onClick={() => handleEdit(academicProgramme)}
+                    title="Edit Programme"
+                  >
+                    <LucideIcon.Edit size={16} />
+                  </Button>
+                </>
+              )}
+            />
+          </Card>
+
+          {/* CREATE & UPDATE ACADEMIC PROGRAMME MODAL */}
+          <Modal
+            isOpen={isOpenModal}
+            onClose={handleCloseAcademicProgrammeModal}
+            title={
+              isEditing
+                ? "Update Academic Programme"
+                : "Create Academic Programme"
+            }
+          >
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Input
+                label="Programme Name"
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="e.g. Class VI"
+                required
+              />
+              <Input
+                label="Programme Code"
+                type="text"
+                name="code"
+                value={formData.code}
+                onChange={handleChange}
+                placeholder="e.g. CLASS_6 "
+                required
+              />
+
+              <Select
+                name="level"
+                value={formData.level}
+                label="Select a Level"
+                onChange={(event) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    level: event.target.value,
+                  }))
+                }
+                options={ACADEMIC_PROGRAMME_OPTIONS}
+                placeholder="Select a level..."
+                required
+              />
+
+              <Textarea
+                name="description"
+                placeholder="Academic programme description..."
+                onChange={handleChange}
+                value={formData.description}
+                label="Academic programme Description"
+              />
+              <div className="flex justify-end gap-3 pt-3">
+                <Button
+                  type="button"
+                  variant="warning"
+                  size="xs"
+                  onClick={handleCloseAcademicProgrammeModal}
+                  disabled={isSubmitting}
+                  icon={LucideIcon.XCircle}
+                >
+                  Cancel
+                </Button>
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="xs"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <LucideIcon.Loader className="animate-spin" size={18} />
+                  ) : isEditing ? (
+                    <LucideIcon.Edit size={16} />
+                  ) : (
+                    <LucideIcon.UploadCloudIcon size={16} />
+                  )}
+
+                  {isSubmitting
+                    ? "Saving..."
+                    : isEditing
+                      ? "Update Academic Programme"
+                      : "Create Academic Programme"}
+                </Button>
+              </div>
+            </form>
+          </Modal>
+        </div>
+      </QueryStateHandler>
+    </>
+  );
+};
+
+export default AcademicProgrammeManagementPage;

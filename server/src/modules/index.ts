@@ -15,6 +15,9 @@ import RolePermissionRouter from "./rolePermissionAssignment";
 import AdmissionInstructionsRoutes from "./admissionInstructions";
 import GalleryRoutes from "./gallery";
 import TestimonialRoutes from "./testimonial";
+import AcademicProgrammeRoutes from "./admission/academicProgramme";
+import AdmissionProgrammeRoutes from "./admission/admissionProgramme";
+import StudentApplicationRoutes from "./admission/studentApplication";
 
 const router = Router();
 
@@ -50,5 +53,11 @@ router.use("/admission-instructions", AdmissionInstructionsRoutes);
 router.use("/gallery-images", GalleryRoutes);
 
 router.use("/testimonials", TestimonialRoutes);
+
+router.use("/academic-programmes", AcademicProgrammeRoutes);
+
+router.use("/admission-programmes", AdmissionProgrammeRoutes);
+
+router.use("/student-applications", StudentApplicationRoutes);
 
 export default router;

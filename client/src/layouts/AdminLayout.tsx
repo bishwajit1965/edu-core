@@ -10,7 +10,7 @@ const AdminLayout = () => {
         <div className="bg-gray-100 px-3 py-2 rounded-sm shadow-md border border-b border-gray-200 min-h-16 flex items-center">
           <h1 className="lg:text-xl text-lg font-bold">Edu Core</h1>
         </div>
-        <div className="p-4">
+        <div className="p-3">
           <SideNav />
         </div>
       </aside>

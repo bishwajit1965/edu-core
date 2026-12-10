@@ -123,7 +123,7 @@ const PermissionManagementPage = () => {
       await permissionMutation.mutateAsync({ payload });
     }
 
-    handleRefetch();
+    await handleRefetch();
     handleCloseRoleModal();
   };
 

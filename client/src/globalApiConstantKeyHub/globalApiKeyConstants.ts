@@ -7,4 +7,5 @@ export const GLOBAL_API_KEY_CONSTANTS = {
   GALLERY: ["admin", "gallery-images"],
   TESTIMONIAL: ["admin", "testimonials"],
   STUDENT: ["admin", "students"],
+  ACADEMIC_PROGRAMME: ["admin", "academic-programmes"],
 } as const;

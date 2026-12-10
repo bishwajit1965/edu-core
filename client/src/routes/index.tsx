@@ -1,5 +1,4 @@
 import { createBrowserRouter } from "react-router-dom";
-
 import Login from "../pages/auth/Login";
 import AuthLayout from "../layouts/AuthLayout";
 import MainLayout from "../layouts/MainLayout";
@@ -44,7 +43,12 @@ import GalleryManagementPage from "../pages/admin/gallery/GalleryManagementPage"
 import Gallery from "../pages/public/Gallery";
 import AdmissionInformation from "../pages/public/admissionInstruction/AdmissionInformation";
 import TestimonialManagementPage from "../pages/admin/testimonialManagement/TestimonialManagementPage";
-import AdmissionInstructionManagementPage from "../pages/admin/admissionInstructionmanagementPage/AdmissionInstructionManagementPage";
+import AdmissionInstructionManagementPage from "../pages/admin/admissionInstructionManagementPage/AdmissionInstructionManagementPage";
+// import AcademicProgrammeManagementPage from "../pages/public/admission/academicProgramme/pages/AcademicProgrammeManagementPage";
+// import AdmissionProgrammeManagementPage from "../pages/public/admission/admissionProgramme/pages/AdmissionProgrammeManagementPage";
+import StudentApplicationManagementPage from "../pages/admin/admission/studentApplication/pages/StudentApplicationManagementPage";
+import AcademicProgrammeManagementPage from "../pages/admin/admission/academicProgramme/pages/AcademicProgrammeManagementPage";
+import AdmissionProgrammeManagementPage from "../pages/admin/admission/admissionProgramme/pages/AdmissionProgrammeManagementPage";
 
 export const router = createBrowserRouter([
   // MAIN LAYOUT
@@ -285,6 +289,21 @@ export const router = createBrowserRouter([
         path: "/admin/dashboard/testimonial-management",
         element: <TestimonialManagementPage />,
         handle: { title: "Testimonial Management" },
+      },
+      {
+        path: "/admin/dashboard/academic-programme-management",
+        element: <AcademicProgrammeManagementPage />,
+        handle: { title: "Academic Programme Management" },
+      },
+      {
+        path: "/admin/dashboard/admission-programme-management",
+        element: <AdmissionProgrammeManagementPage />,
+        handle: { title: "Admission Programme Management" },
+      },
+      {
+        path: "/admin/dashboard/student-application-management",
+        element: <StudentApplicationManagementPage />,
+        handle: { title: "Student Application Programme Management" },
       },
       {
         path: "*",
