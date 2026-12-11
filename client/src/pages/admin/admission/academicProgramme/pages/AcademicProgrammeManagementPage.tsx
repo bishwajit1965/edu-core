@@ -6,8 +6,11 @@ import PageHeader from "../../../../../components/ui/PageHeader.js";
 import QueryStateHandler from "../../../../../components/ui/QueryStateHandler.js";
 import {
   createAcademicProgramme,
+  deleteAcademicProgramme,
   getAllAcademicProgrammes,
+  revokeAcademicProgramme,
   updateAcademicProgramme,
+  updateAcademicProgrammeStatus,
   type CreateAcademicProgrammePayload,
   type IAcademicProgramme,
   type UpdateAcademicProgrammePayload,
@@ -34,6 +37,7 @@ const AcademicProgrammeManagementPage = () => {
   const programme = selectedProgramme;
   const isEditing = Boolean(programme);
 
+  // ================== TANSTACK QUERIES & MUTATIONS =====================
   const {
     data: academicProgrammes = [],
     isLoading,
@@ -44,6 +48,8 @@ const AcademicProgrammeManagementPage = () => {
     key: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
     queryFn: getAllAcademicProgrammes,
   });
+
+  console.log("ACADEMIC PROGRAMMES", academicProgrammes);
 
   // Create/Update academic programme mutation
   const academicProgrammeMutation = useApiMutation({
@@ -60,7 +66,29 @@ const AcademicProgrammeManagementPage = () => {
             createAcademicProgramme(payload as CreateAcademicProgrammePayload),
   });
 
-  console.log("ACADEMIC PROGRAMMES", academicProgrammes);
+  // Withdraw academic programme MUTATION
+  const academicProgrammeWithdrawlMutation = useApiMutation({
+    method: "update",
+    key: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
+    mutationFn: ({ academicId, isActive }) =>
+      updateAcademicProgrammeStatus(academicId as string, isActive as boolean),
+  });
+
+  // Soft delete academic programme MUTATION
+  const academicProgrammeSoftDeleteMutation = useApiMutation({
+    method: "delete",
+    key: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
+    mutationFn: ({ academicId }) =>
+      deleteAcademicProgramme(academicId as string),
+  });
+
+  // Revoke Soft deleted academic programme MUTATION
+  const academicProgrammeRevokeMutation = useApiMutation({
+    method: "update",
+    key: [...ADMIN_QUERY_KEY_CONSTANTS.ACADEMIC_PROGRAMME],
+    mutationFn: ({ academicId }) =>
+      revokeAcademicProgramme(academicId as string),
+  });
 
   // INITIAL FORM STATES
   const initialStates = {
@@ -72,7 +100,7 @@ const AcademicProgrammeManagementPage = () => {
 
   const [formData, setFormData] = useState(initialStates);
 
-  // ===================== CRUD HANDLERS =========================
+  // ===================== CRUD HANDLERS ======================
   const handleCreateAcademicProgramme = () => {
     setFormData(initialStates);
     setIsOpenModal(true);
@@ -124,6 +152,51 @@ const AcademicProgrammeManagementPage = () => {
 
     await handleRefetch();
     handleCloseAcademicProgrammeModal();
+  };
+
+  // HANDLE WITHDRAW ACADEMIC PROGRAMME-> GO-To BUTTON - 316
+  const handleStatusToggleAcademicProgramme = async (
+    academicId: string,
+    isActive: boolean,
+  ) => {
+    setIsSubmitting(true);
+    try {
+      await academicProgrammeWithdrawlMutation.mutateAsync({
+        academicId,
+        isActive: !isActive,
+      });
+      await handleRefetch();
+    } catch (error) {
+      console.error("Something went wrong", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // HANDLE SOFT-DELETE ACADEMIC PROGRAMME -> GO-To BUTTON - 316
+  const handleSoftDeleteAcademicProgramme = async (academicId: string) => {
+    setIsSubmitting(true);
+    try {
+      await academicProgrammeSoftDeleteMutation.mutateAsync({ academicId });
+      await handleRefetch();
+    } catch (error) {
+      console.error("Something went wrong while deleting", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // REVOKE SOFI-DELETED ACADEMIC PROGRAMME
+  const revokeSoftDeletedAcademicProgramme = async (academicId: string) => {
+    setIsSubmitting(true);
+    try {
+      await academicProgrammeRevokeMutation.mutateAsync({ academicId });
+      await handleRefetch();
+    } catch (error) {
+      console.error("Something went wrong while revoking Programme", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -269,17 +342,73 @@ const AcademicProgrammeManagementPage = () => {
               dataLength={academicProgrammes?.length ?? 0}
               actions={(academicProgramme) => (
                 <>
-                  {/* Buttons will go here */}
-
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={isSubmitting}
                     onClick={() => handleEdit(academicProgramme)}
-                    title="Edit Programme"
+                    title="Edit Academic Programme"
                   >
                     <LucideIcon.Edit size={16} />
                   </Button>
+
+                  {/* PUBLISH - UNPUBLISH -- GO_TO DEFINITION - 140 */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isSubmitting}
+                    icon={
+                      academicProgramme.isActive
+                        ? LucideIcon.ToggleLeftIcon
+                        : LucideIcon.ToggleRightIcon
+                    }
+                    onClick={() =>
+                      handleStatusToggleAcademicProgramme(
+                        academicProgramme._id,
+                        academicProgramme.isActive,
+                      )
+                    }
+                    title={
+                      academicProgramme.isActive
+                        ? "Withdraw Academic Programme"
+                        : "Publish Academic Programme"
+                    }
+                  >
+                    {null}
+                  </Button>
+
+                  {/* SOFT-DELETE -- GO_TO DEFINITION - 140 */}
+
+                  {academicProgramme.isActive && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        handleSoftDeleteAcademicProgramme(academicProgramme._id)
+                      }
+                      title="Delete Academic Programme"
+                    >
+                      <LucideIcon.Trash2 size={16} />
+                    </Button>
+                  )}
+
+                  {/* REVOKE SOFT-DELETE -- GO_TO DEFINITION - 140 */}
+                  {!academicProgramme.isActive && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        revokeSoftDeletedAcademicProgramme(
+                          academicProgramme._id,
+                        )
+                      }
+                      title="Revoke Deleted Academic Programme"
+                    >
+                      <LucideIcon.CheckCircle2Icon size={16} />
+                    </Button>
+                  )}
                 </>
               )}
             />

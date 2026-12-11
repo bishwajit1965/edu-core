@@ -37,7 +37,7 @@ export const AcademicProgrammeServices = {
 
   // Get all academic programmes (Admin)
   getAllAcademicProgrammes: async () => {
-    return AcademicProgramme.find({ isDeleted: false }).sort({
+    return AcademicProgramme.find({}).sort({
       createdAt: -1,
     });
   },
