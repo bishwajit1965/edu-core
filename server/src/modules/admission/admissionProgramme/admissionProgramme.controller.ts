@@ -3,6 +3,7 @@ import AppError from "../../../errors/AppError.js";
 import catchAsync from "../../../utils/catchAsync.js";
 import sendResponse from "../../../utils/sendResponse.js";
 import { AdmissionProgrammeServices } from "./admissionProgramme.service.js";
+import { AdmissionProgramme } from "./admissionProgramme.model.js";
 
 const createAdmissionProgramme = catchAsync(
   async (req: Request, res: Response) => {
@@ -21,7 +22,7 @@ const createAdmissionProgramme = catchAsync(
 );
 
 const getAllAdmissionProgrammes = catchAsync(
-  async (req: Request, res: Response) => {
+  async (_req: Request, res: Response) => {
     const result = await AdmissionProgrammeServices.getAllAdmissionProgrammes();
 
     sendResponse(res, {
@@ -30,6 +31,21 @@ const getAllAdmissionProgrammes = catchAsync(
       message: "Admission programmes retrieved successfully",
       data: result,
     });
+  },
+);
+
+const getAllPublicAdmissionProgrammes = catchAsync(
+  async (_req: Request, res: Response) => {
+    {
+      const response =
+        await AdmissionProgrammeServices.getPublicAdmissionProgramme();
+      sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Public admission programme fetched successfully.",
+        data: response,
+      });
+    }
   },
 );
 
@@ -125,6 +141,7 @@ const deleteAdmissionProgramme = catchAsync(
 export const AdmissionProgrammeControllers = {
   createAdmissionProgramme,
   getAllAdmissionProgrammes,
+  getAllPublicAdmissionProgrammes,
   getSingleAdmissionProgramme,
   updateAdmissionProgramme,
   updateAdmissionProgrammeStatus,

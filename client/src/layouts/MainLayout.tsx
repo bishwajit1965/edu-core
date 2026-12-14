@@ -88,7 +88,7 @@ const MainLayout = () => {
         </div>
       ) : (
         <div
-          className={`mx-auto w-full ${
+          className={`mx-auto w-full lg:py-10 py-5 ${
             isHomePage ? "max-w-none" : "max-w-7xl"
           }`}
         >

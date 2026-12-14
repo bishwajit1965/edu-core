@@ -33,6 +33,12 @@ router.get(
   AdmissionProgrammeControllers.getAllAdmissionProgrammes,
 );
 
+// Public route — no authentication required
+router.get(
+  "/public",
+  AdmissionProgrammeControllers.getAllPublicAdmissionProgrammes,
+);
+
 // Get single admission programme
 router.get(
   "/:id",

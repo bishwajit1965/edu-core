@@ -63,7 +63,7 @@ const AdmissionInformation = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl lg:px-0 px-4 py-6">
+    <div className="mx-auto max-w-7xl lg:px-0 px-4">
       {!academicSession ? (
         <div className="mx-auto max-w-7xl px-5 py-12">
           <p>
@@ -117,7 +117,7 @@ const AdmissionInformation = () => {
             specialData={academicSession}
             actions={
               <div>
-                <Button size="xs" variant="teal" href="/">
+                <Button size="xs" variant="primary" href="/">
                   <Home size={18} /> Go Home
                 </Button>
               </div>

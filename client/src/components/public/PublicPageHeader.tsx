@@ -95,6 +95,7 @@ const PublicPageHeader = ({
             {(slogan || specialLabel || specialData) && (
               <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-blue-700 lg:flex items-center justify-between lg:gap-x-8 gap-x-4">
                 <span className="text-blue-700">{slogan}</span>{" "}
+                {specialLabel && specialData && "||"}
                 <span className="text-blue-700 font-semibold">
                   {specialLabel} {specialData}
                 </span>
@@ -118,7 +119,7 @@ const PublicPageHeader = ({
             </h1>
 
             {description && (
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+              <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
                 {description}
               </p>
             )}

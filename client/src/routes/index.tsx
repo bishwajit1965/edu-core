@@ -44,11 +44,10 @@ import Gallery from "../pages/public/Gallery";
 import AdmissionInformation from "../pages/public/admissionInstruction/AdmissionInformation";
 import TestimonialManagementPage from "../pages/admin/testimonialManagement/TestimonialManagementPage";
 import AdmissionInstructionManagementPage from "../pages/admin/admissionInstructionManagementPage/AdmissionInstructionManagementPage";
-// import AcademicProgrammeManagementPage from "../pages/public/admission/academicProgramme/pages/AcademicProgrammeManagementPage";
-// import AdmissionProgrammeManagementPage from "../pages/public/admission/admissionProgramme/pages/AdmissionProgrammeManagementPage";
 import StudentApplicationManagementPage from "../pages/admin/admission/studentApplication/pages/StudentApplicationManagementPage";
 import AcademicProgrammeManagementPage from "../pages/admin/admission/academicProgramme/pages/AcademicProgrammeManagementPage";
 import AdmissionProgrammeManagementPage from "../pages/admin/admission/admissionProgramme/pages/AdmissionProgrammeManagementPage";
+import StudentApplicationPage from "../pages/public/studentApplication/StudentApplicationPage";
 
 export const router = createBrowserRouter([
   // MAIN LAYOUT
@@ -87,6 +86,11 @@ export const router = createBrowserRouter([
       {
         path: "/student-admissions",
         element: <StudentAdmission />,
+        handle: { title: "Admission" },
+      },
+      {
+        path: "/student-application",
+        element: <StudentApplicationPage />,
         handle: { title: "Admission" },
       },
       {

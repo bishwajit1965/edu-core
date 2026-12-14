@@ -9,4 +9,5 @@ export const ADMIN_QUERY_KEY_CONSTANTS = {
   GALLERY: ["admin", "gallery-images"],
   ADMISSION_INSTRUCTIONS: ["public", "admin-instructions"],
   ACADEMIC_PROGRAMME: ["admin", "academic-programmes"],
+  ADMISSION_PROGRAMME: ["admin", "admission-programmes"],
 } as const;

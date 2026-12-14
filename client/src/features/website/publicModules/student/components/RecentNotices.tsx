@@ -34,7 +34,7 @@ const RecentNotices = () => {
 
   return (
     <section>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-slate-800">Recent Notices</h2>
 
         <Link

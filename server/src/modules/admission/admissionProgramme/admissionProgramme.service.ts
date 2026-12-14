@@ -72,6 +72,19 @@ export const AdmissionProgrammeServices = {
       .sort({ createdAt: -1 });
   },
 
+  // Get public admission programme
+  getPublicAdmissionProgramme: async () => {
+    const result = await AdmissionProgramme.find({
+      isAdmissionOpen: true,
+      isDeleted: false,
+    }).populate("academicProgramme");
+    if (!result) {
+      throw new AppError(404, "Public admission programme not found");
+    }
+
+    return result;
+  },
+
   // Get single admission programme
   getSingleAdmissionProgramme: async (id: string) => {
     validateAdmissionProgrammeId(id);

@@ -158,7 +158,7 @@ const Gallery = () => {
             </div>
           }
         />
-        <section className="mx-auto min-h-screen max-w-7xl px-5 py-12 md:px-8">
+        <section className="mx-auto min-h-screen max-w-7xl lg:px-0 px-5">
           {/* Category filter */}
           <div className="mb-8 flex flex-wrap justify-center gap-2">
             <button

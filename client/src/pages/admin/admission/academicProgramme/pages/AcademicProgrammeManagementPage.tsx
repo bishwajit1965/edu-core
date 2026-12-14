@@ -21,9 +21,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import DataTable from "../../../../../components/ui/DataTable.js";
 import { LucideIcon } from "../../../../../components/ui/LucideIcons.js";
 import Modal from "../../../../../components/ui/Modal.js";
-import Input from "../../../../../components/ui/Input.js";
 import Select from "../../../../../components/ui/Select.js";
-import { ACADEMIC_PROGRAMME_OPTIONS } from "../../../../../constants/academic.programme.constants.js";
+import {
+  ACADEMIC_PROGRAMME_CODE_OPTIONS,
+  ACADEMIC_PROGRAMME_NAME_OPTIONS,
+  ACADEMIC_PROGRAMME_OPTIONS,
+} from "../../../../../constants/academic.programme.constants.js";
 import Textarea from "../../../../../components/ui/Textarea.js";
 import { useApiMutation } from "../../../../../hooks/apiMutation/useApiMutation.js";
 
@@ -32,6 +35,10 @@ const AcademicProgrammeManagementPage = () => {
   const [searchValue, setSearchValue] = useState("");
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [viewProgramme, setViewProgramme] = useState<IAcademicProgramme | null>(
+    null,
+  );
   const [selectedProgramme, setSelectedProgramme] =
     useState<IAcademicProgramme | null>(null);
   const programme = selectedProgramme;
@@ -93,8 +100,8 @@ const AcademicProgrammeManagementPage = () => {
   // INITIAL FORM STATES
   const initialStates = {
     name: "",
-    level: "",
     code: "",
+    level: "",
     description: "",
   };
 
@@ -114,13 +121,25 @@ const AcademicProgrammeManagementPage = () => {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleView = (programme: IAcademicProgramme) => {
+    setViewProgramme(programme);
+    setIsViewModalOpen(true);
+  };
+
+  const handleCloseViewModal = () => {
+    setIsViewModalOpen(false);
+    setViewProgramme(null);
   };
 
   const handleEdit = (programme: IAcademicProgramme) => {
@@ -201,25 +220,21 @@ const AcademicProgrammeManagementPage = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     setIsSubmitting(true);
+
+    const payloadCommon = {
+      name: formData.name.trim(),
+      code: formData.code.trim(),
+      level: formData.level.trim() as CreateAcademicProgrammePayload["level"],
+      description: formData.description.trim(),
+    };
     try {
       if (isEditing && selectedProgramme) {
-        const payload: UpdateAcademicProgrammePayload = {
-          name: formData.name.trim(),
-          code: formData.code.trim(),
-          level:
-            formData.level.trim() as UpdateAcademicProgrammePayload["level"],
-          description: formData.description.trim(),
-        };
+        const payload: UpdateAcademicProgrammePayload = payloadCommon;
         await onSubmit(payload, selectedProgramme._id);
       } else {
-        const payload: CreateAcademicProgrammePayload = {
-          name: formData.name.trim(),
-          code: formData.code.trim(),
-          level:
-            formData.level.trim() as CreateAcademicProgrammePayload["level"],
-          description: formData.description.trim(),
-        };
+        const payload: CreateAcademicProgrammePayload = payloadCommon;
         await onSubmit(payload);
       }
     } catch (error) {
@@ -345,6 +360,15 @@ const AcademicProgrammeManagementPage = () => {
                   <Button
                     variant="outline"
                     size="sm"
+                    onClick={() => handleView(academicProgramme)}
+                    title="View Academic Programme"
+                  >
+                    <LucideIcon.Eye size={16} />
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
                     disabled={isSubmitting}
                     onClick={() => handleEdit(academicProgramme)}
                     title="Edit Academic Programme"
@@ -425,29 +449,30 @@ const AcademicProgrammeManagementPage = () => {
             }
           >
             <form onSubmit={handleSubmit} className="space-y-4">
-              <Input
-                label="Programme Name"
-                type="text"
+              <Select
+                label="Academic Programme Name"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="e.g. Class VI"
+                options={ACADEMIC_PROGRAMME_NAME_OPTIONS}
+                placeholder="Select a programme name..."
                 required
               />
-              <Input
-                label="Programme Code"
-                type="text"
+
+              <Select
+                label="Academic Programme Code"
                 name="code"
                 value={formData.code}
                 onChange={handleChange}
-                placeholder="e.g. CLASS_6 "
+                options={ACADEMIC_PROGRAMME_CODE_OPTIONS}
+                placeholder="Select an programme code..."
                 required
               />
 
               <Select
                 name="level"
                 value={formData.level}
-                label="Select a Level"
+                label="Academic Programme Level"
                 onChange={(event) =>
                   setFormData((prev) => ({
                     ...prev,
@@ -455,7 +480,7 @@ const AcademicProgrammeManagementPage = () => {
                   }))
                 }
                 options={ACADEMIC_PROGRAMME_OPTIONS}
-                placeholder="Select a level..."
+                placeholder="Select a programme level..."
                 required
               />
 
@@ -466,6 +491,7 @@ const AcademicProgrammeManagementPage = () => {
                 value={formData.description}
                 label="Academic programme Description"
               />
+
               <div className="flex justify-end gap-3 pt-3">
                 <Button
                   type="button"
@@ -500,6 +526,103 @@ const AcademicProgrammeManagementPage = () => {
                 </Button>
               </div>
             </form>
+          </Modal>
+
+          {/* VIEW ACADEMIC PROGRAMME MODAL */}
+          <Modal
+            isOpen={isViewModalOpen}
+            onClose={handleCloseViewModal}
+            title="Academic Programme Details"
+          >
+            {viewProgramme && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="rounded-lg border border-border border-gray-300 p-4">
+                    <p className="text-xs text-muted-foreground">
+                      Programme Name
+                    </p>
+                    <p className="mt-1 font-semibold">
+                      {viewProgramme.name || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-border border-gray-300 p-4">
+                    <p className="text-xs text-muted-foreground">
+                      Programme Code
+                    </p>
+                    <p className="mt-1 font-semibold">
+                      {viewProgramme.code || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-border border-gray-300 p-4">
+                    <p className="text-xs text-muted-foreground">
+                      Programme Level
+                    </p>
+                    <p className="mt-1 font-semibold">
+                      {viewProgramme.level || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-border border-gray-300 p-4">
+                    <p className="text-xs text-muted-foreground">Status</p>
+                    <span
+                      className={`mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                        viewProgramme.isActive
+                          ? "bg-success/10 text-success"
+                          : "bg-error/10 text-error"
+                      }`}
+                    >
+                      {viewProgramme.isActive ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border border-gray-300 p-4">
+                  <p className="text-xs text-muted-foreground">Description</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm">
+                    {viewProgramme.description || "No description provided."}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Created At</p>
+                    <p className="mt-1 text-sm font-medium">
+                      {viewProgramme.createdAt
+                        ? new Date(viewProgramme.createdAt).toLocaleString(
+                            "en-US",
+                          )
+                        : "N/A"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-muted-foreground">
+                      Last Updated
+                    </p>
+                    <p className="mt-1 text-sm font-medium">
+                      {viewProgramme.updatedAt
+                        ? new Date(viewProgramme.updatedAt).toLocaleString(
+                            "en-US",
+                          )
+                        : "N/A"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex justify-end border-t border-border border-gray-300 pt-4">
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={handleCloseViewModal}
+                  >
+                    <LucideIcon.XCircle size={16} />
+                    Close
+                  </Button>
+                </div>
+              </div>
+            )}
           </Modal>
         </div>
       </QueryStateHandler>

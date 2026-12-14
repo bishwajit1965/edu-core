@@ -7,6 +7,7 @@ export interface IAcademicProgramme {
   code: string;
   level: AcademicProgrammeLevel;
   description?: string;
+
   isActive: boolean;
   isDeleted: boolean;
   createdBy?: string;

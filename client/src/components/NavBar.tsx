@@ -89,6 +89,11 @@ const NavBar = ({
       name: "Admission",
       path: "/admission-info",
     },
+    {
+      id: 9,
+      name: "Apply",
+      path: "/student-application",
+    },
   ];
   return (
     <div

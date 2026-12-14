@@ -30,7 +30,7 @@ const About = () => {
         loadingMessage="Loading about data..."
       >
         {/* About data will go here */}
-        <div className="mx-auto w-full lg:max-w-7xl lg:py-6 py-4">
+        <div className="mx-auto w-full lg:max-w-7xl">
           <Card title="About Details"></Card>
         </div>
       </QueryStateHandler>
