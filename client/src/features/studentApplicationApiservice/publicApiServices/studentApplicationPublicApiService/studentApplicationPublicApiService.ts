@@ -13,6 +13,95 @@ interface ApiResponse<T> {
 const STUDENT_APPLICATION_ENDPOINT = "/student-applications";
 
 // ============================================
+// COMMON APPLICATION FORM TYPES & INITIAL DATA
+// ============================================
+
+export interface ApplicationAddress {
+  village: string;
+  postOffice: string;
+  postCode: string;
+  upazila: string;
+  district: string;
+}
+
+export interface ApplicationFormData {
+  name: string;
+  dateOfBirth: string;
+  gender: "MALE" | "FEMALE" | "OTHER" | "";
+  fatherName: string;
+  fatherOccupation: string;
+  fatherNationalId: string;
+  motherName: string;
+  motherOccupation: string;
+  guardianMobile: string;
+  yearlyFamilyIncome: string;
+  presentAddress: ApplicationAddress;
+  permanentAddress: ApplicationAddress;
+  isPermanentAddressSame: boolean;
+  previousInstitution: string;
+  previousClass: string;
+  previousRoll: string;
+  previousRegistrationNumber: string;
+  previousGPA: string;
+}
+
+export const emptyAddress: ApplicationAddress = {
+  village: "",
+  postOffice: "",
+  postCode: "",
+  upazila: "",
+  district: "",
+};
+
+export const initialApplicationForm: ApplicationFormData = {
+  name: "",
+  dateOfBirth: "",
+  gender: "",
+  fatherName: "",
+  fatherOccupation: "",
+  fatherNationalId: "",
+  motherName: "",
+  motherOccupation: "",
+  guardianMobile: "",
+  yearlyFamilyIncome: "",
+  presentAddress: { ...emptyAddress },
+  permanentAddress: { ...emptyAddress },
+  isPermanentAddressSame: false,
+  previousInstitution: "",
+  previousClass: "",
+  previousRoll: "",
+  previousRegistrationNumber: "",
+  previousGPA: "",
+};
+
+export type CorrectionApplication = {
+  name?: string | null;
+  dateOfBirth?: string | number | null;
+  gender?: ApplicationFormData["gender"] | null;
+  fatherName?: string | null;
+  fatherOccupation?: string | null;
+  fatherNationalId?: string | null;
+  motherName?: string | null;
+  motherOccupation?: string | null;
+  guardianMobile?: string | null;
+  yearlyFamilyIncome?: string | number | null;
+  presentAddress?: ApplicationFormData["presentAddress"] | null;
+  permanentAddress?: ApplicationFormData["permanentAddress"] | null;
+  isPermanentAddressSame?: boolean | null;
+  previousInstitution?: string | null;
+  previousClass?: string | null;
+  previousRoll?: string | null;
+  previousRegistrationNumber?: string | null;
+  previousGPA?: string | number | null;
+  photo?: {
+    url?: string | null;
+    publicId?: string | null;
+    documentType?: string;
+    label?: string;
+  } | null;
+};
+
+// ============================================
 // PUBLIC STUDENT API — PAYLOADS
 // ============================================
 

@@ -41,6 +41,14 @@ export interface StudentAcademicHistory {
   subjects: StudentSubjectSelection[];
   remarks?: string;
 }
+
+export interface StudentAddress {
+  village: string;
+  postOffice: string;
+  postCode: string;
+  upazila: string;
+  district: string;
+}
 export interface StudentGuardian {
   name: string;
   relationship: string;
@@ -88,8 +96,9 @@ export interface Student {
   motherName?: string;
   motherOccupation: string;
   guardians: StudentGuardian[];
-  presentAddress?: string;
-  permanentAddress?: string;
+  presentAddress?: StudentAddress;
+  permanentAddress?: StudentAddress;
+  isPermanentAddressSame: boolean;
   admissionDate: string;
   admissionType: StudentAdmissionType;
   tcDetails?: StudentTCDetails;

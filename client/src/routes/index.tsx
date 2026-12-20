@@ -48,6 +48,7 @@ import StudentApplicationManagementPage from "../pages/admin/admission/studentAp
 import AcademicProgrammeManagementPage from "../pages/admin/admission/academicProgramme/pages/AcademicProgrammeManagementPage";
 import AdmissionProgrammeManagementPage from "../pages/admin/admission/admissionProgramme/pages/AdmissionProgrammeManagementPage";
 import StudentApplicationPage from "../pages/public/studentApplication/StudentApplicationPage";
+import StudentApplicationCorrectionPage from "../pages/public/studentApplication/StudentApplicationCorrectionPage";
 
 export const router = createBrowserRouter([
   // MAIN LAYOUT
@@ -107,6 +108,13 @@ export const router = createBrowserRouter([
         path: "/admission-info/:academicSession?",
         element: <AdmissionInformation />,
         handle: { title: "Admission Instructions" },
+      },
+      {
+        path: "/student-application/correction/:applicationNumber",
+        element: <StudentApplicationCorrectionPage />,
+        handle: {
+          title: "Correct Student Application",
+        },
       },
       {
         path: "*",

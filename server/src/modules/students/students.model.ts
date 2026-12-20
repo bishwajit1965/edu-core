@@ -37,6 +37,17 @@ const studentSubjectSelectionSchema = new Schema(
   { _id: false },
 );
 
+const studentAddressSchema = new Schema(
+  {
+    village: { type: String, required: true, trim: true },
+    postOffice: { type: String, required: true, trim: true },
+    postCode: { type: String, required: true, trim: true },
+    upazila: { type: String, required: true, trim: true },
+    district: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
 const academicHistorySchema = new Schema(
   {
     academicSession: {
@@ -165,8 +176,23 @@ const studentSchema = new Schema(
 
     guardians: { type: [guardianSchema], default: [] },
 
-    presentAddress: { type: String, trim: true },
-    permanentAddress: { type: String, trim: true },
+    // Addresses
+    presentAddress: {
+      type: studentAddressSchema,
+      required: true,
+    },
+    permanentAddress: {
+      type: studentAddressSchema,
+      required: true,
+    },
+    isPermanentAddressSame: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
+
+    // presentAddress: { type: String, trim: true },
+    // permanentAddress: { type: String, trim: true },
 
     admissionDate: { type: Date, required: true },
     admissionType: {

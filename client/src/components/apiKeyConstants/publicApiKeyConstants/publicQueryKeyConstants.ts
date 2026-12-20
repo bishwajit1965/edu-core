@@ -34,4 +34,7 @@ export const PUBLIC_QUERY_KEY_CONSTANTS = {
   ADMISSION_INSTRUCTIONS: ["public", "admin-instructions"],
 
   PUBLIC_ADMISSION_PROGRAMMES: ["public", "admission-programmes"],
+
+  // Public student application
+  STUDENT_APPLICATION_PREFILL: ["public", "student-prefill-check"],
 } as const;

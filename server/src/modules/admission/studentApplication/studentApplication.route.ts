@@ -1,5 +1,4 @@
 import express from "express";
-
 import { StudentApplicationControllers } from "./studentApplication.controller.js";
 import {
   correctStudentApplicationRequestSchema,
@@ -16,6 +15,15 @@ import validateRequest from "../../../middlewares/validateRequest.js";
 const router = express.Router();
 
 const adminOnly = [authMiddleware, authorize(USER_ROLE.ADMIN)];
+
+/**
+ * FETCH STUDENT DATA TO BE FED IN APPLICATION(PUBLIC DATA)
+ */
+
+router.get(
+  "/student",
+  StudentApplicationControllers.findExistingStudentForApplication,
+);
 
 /**
  * GET ALL APPLICATIONS FOR ADMIN PANEL

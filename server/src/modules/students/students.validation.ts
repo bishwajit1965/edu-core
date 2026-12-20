@@ -6,6 +6,16 @@ import {
   STUDENT_STATUS,
 } from "./students.constant.js";
 
+const parseJson = (value: unknown) => {
+  if (typeof value !== "string") return value;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+};
+
 const mediaReferenceSchema = z.object({
   url: z.string().trim().url(),
   publicId: z.string().trim().min(1),
@@ -20,6 +30,18 @@ const guardianSchema = z.object({
   photo: mediaReferenceSchema.optional(),
   address: z.string().trim().optional(),
 });
+
+const studentAddressSchema = z
+  .object({
+    village: z.string().trim().min(1).max(100),
+    postOffice: z.string().trim().min(1).max(100),
+    postCode: z.string().trim().min(1).max(20),
+    upazila: z.string().trim().min(1).max(100),
+    district: z.string().trim().min(1).max(100),
+  })
+  .strict();
+
+const multipartAddressSchema = z.preprocess(parseJson, studentAddressSchema);
 
 const previousInstitutionSchema = z.object({
   name: z.string().trim().min(1),
@@ -41,12 +63,6 @@ const clearanceSchema = z.object({
   verifiedAt: z.coerce.date().optional(),
   remarks: z.string().trim().optional(),
 });
-
-// const subjectSelectionSchema = z.object({
-//   configurationId: z.string().trim().min(1),
-//   mainSubjectId: z.string().trim().min(1),
-//   fourthSubjectId: z.string().trim().min(1),
-// });
 
 const subjectSelectionSchema = z
   .object({
@@ -104,8 +120,12 @@ const studentBaseSchema = z.object({
   fatherNationalId: z.string().trim().optional(),
   yearlyFamilyIncome: z.coerce.number().min(0).optional(),
   guardians: z.array(guardianSchema).min(1),
-  presentAddress: z.string().trim().optional(),
-  permanentAddress: z.string().trim().optional(),
+  presentAddress: multipartAddressSchema,
+  permanentAddress: multipartAddressSchema,
+  isPermanentAddressSame: z.preprocess(
+    (value) => value === "true" || value === true,
+    z.boolean(),
+  ),
   admissionDate: z.coerce.date(),
   admissionType: z.enum(
     Object.values(STUDENT_ADMISSION_TYPE) as [string, ...string[]],

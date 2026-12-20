@@ -74,7 +74,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
     },
 
     // Applicant information
-    studentName: {
+    name: {
       type: String,
       required: true,
       trim: true,
@@ -88,7 +88,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
       enum: ["MALE", "FEMALE", "OTHER"],
       required: true,
     },
-    email: {
+    studentEmail: {
       type: String,
       required: true,
       trim: true,
@@ -98,7 +98,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
       type: Boolean,
       default: false,
     },
-    photograph: {
+    photo: {
       type: applicationDocumentSchema,
       required: true,
     },
@@ -114,7 +114,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
       required: true,
       trim: true,
     },
-    fatherNid: {
+    fatherNationalId: {
       type: String,
       trim: true,
     },
@@ -129,7 +129,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
       trim: true,
     },
 
-    // Guardian information
+    // Guardian Mobile information
     guardianMobile: {
       type: String,
       required: true,
@@ -139,7 +139,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
     //   type: Boolean,
     //   default: false,
     // },
-    familyIncome: {
+    yearlyFamilyIncome: {
       type: Number,
       min: 0,
     },

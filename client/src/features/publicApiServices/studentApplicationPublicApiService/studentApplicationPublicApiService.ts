@@ -12,6 +12,8 @@ interface ApiResponse<T> {
 
 const STUDENT_APPLICATION_ENDPOINT = "/student-applications";
 
+const STUDENT_APPLICATION_PREFILL = "/student-applications/student";
+
 // ============================================
 // PUBLIC STUDENT API — PAYLOADS
 // ============================================
@@ -62,13 +64,27 @@ export type StudentApplicationStatus =
 // ============================================
 
 /**
+ * Fetch student data for application form pre-fill
+ */
+
+export const getStudentIfExistsToPrefill = async (email: string) => {
+  const response = await axiosInstance.get<ApiResponse<unknown>>(
+    `${STUDENT_APPLICATION_PREFILL}`,
+    {
+      params: { email },
+    },
+  );
+  return response.data.data;
+};
+
+/**
  * Fetch public page admission programme
  * @param payload
  * @returns
  */
 export const getPublicAdmissionProgrammes = async () => {
   const response = await axiosInstance.get<ApiResponse<unknown>>(
-    `${STUDENT_APPLICATION_ENDPOINT}/public`,
+    `${STUDENT_APPLICATION_ENDPOINT}/student`,
   );
   return response.data.data;
 };

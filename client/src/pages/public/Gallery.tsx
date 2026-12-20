@@ -152,7 +152,7 @@ const Gallery = () => {
               from our institution."
           actions={
             <div>
-              <Button size="xs" variant="teal" href="/">
+              <Button size="xs" variant="emerald" href="/">
                 <Home size={18} /> Go Home
               </Button>
             </div>

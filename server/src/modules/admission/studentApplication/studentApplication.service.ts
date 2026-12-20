@@ -13,6 +13,8 @@ import {
   STUDENT_APPLICATION_STATUSES,
   type StudentApplicationStatus,
 } from "./studentApplication.constants.js";
+import { Student } from "../../students/students.model.js";
+import { sendStudentApplicationCorrectionEmail } from "../../../utils/sendStudentApplicationCorrectionEmail.js";
 
 const OTP_EXPIRES_IN = 300;
 const OTP_RESEND_COOLDOWN = 60;
@@ -127,6 +129,98 @@ const verifyApplicationOTPService = async (email: string, otp: string) => {
 };
 
 /**
+ * Find an existing student using the applicant's OTP-verified email.
+ * Returns a prefill candidate; email verification alone does not
+ * establish the applicant's identity.
+ */
+const findExistingStudentForApplicationService = async (email: string) => {
+  const normalizedEmail = normalizeEmail(email);
+
+  if (!normalizedEmail) {
+    throw new AppError(400, "Email is required");
+  }
+
+  const isEmailVerified = await redisClient.get(
+    getVerifiedEmailKey(normalizedEmail),
+  );
+
+  if (!isEmailVerified) {
+    throw new AppError(403, "Please verify your email first");
+  }
+
+  const students = await Student.find({
+    studentEmail: normalizedEmail,
+    isDeleted: false,
+  })
+    .select(
+      [
+        "studentId",
+        "name",
+        "studentEmail",
+        "dateOfBirth",
+        "gender",
+        "photo",
+        "fatherName",
+        "fatherOccupation",
+        "fatherNationalId",
+        "motherName",
+        "motherOccupation",
+        "yearlyFamilyIncome",
+        "guardians",
+        "presentAddress",
+        "permanentAddress",
+      ].join(" "),
+    )
+    .lean();
+
+  if (students.length === 0) {
+    return {
+      existingStudentFound: false,
+      message: "No existing student record found",
+      prefill: null,
+    };
+  }
+
+  if (students.length > 1) {
+    return {
+      existingStudentFound: true,
+      ambiguousMatch: true,
+      message:
+        "Multiple student records use this email. Identity verification is required.",
+      prefill: null,
+    };
+  }
+
+  const student = students[0];
+
+  return {
+    existingStudentFound: true,
+    ambiguousMatch: false,
+    identityConfirmationRequired: true,
+    message: "Existing student record found",
+    prefill: {
+      name: student?.name,
+      studentEmail: student?.studentEmail,
+      dateOfBirth: student?.dateOfBirth,
+      gender: student?.gender,
+      fatherName: student?.fatherName,
+      fatherOccupation: student?.fatherOccupation,
+      fatherNationalId: student?.fatherNationalId,
+      motherName: student?.motherName,
+      motherOccupation: student?.motherOccupation,
+      yearlyFamilyIncome: student?.yearlyFamilyIncome,
+      guardianMobile: student?.guardians?.[0]?.phone ?? "",
+    },
+    existingStudent: {
+      studentId: student?.studentId,
+      presentAddress: student?.presentAddress,
+      permanentAddress: student?.permanentAddress,
+      photo: student?.photo,
+    },
+  };
+};
+
+/**
  * Create student application.
  *
  * Multer field names:
@@ -143,7 +237,7 @@ const createStudentApplicationService = async (
     documents?: Express.Multer.File[];
   },
 ) => {
-  const email = normalizeEmail(payload.email);
+  const email = normalizeEmail(payload.studentEmail);
 
   const isEmailVerified = await redisClient.get(getVerifiedEmailKey(email));
 
@@ -175,7 +269,7 @@ const createStudentApplicationService = async (
 
   const existingApplication = await StudentApplication.findOne({
     admissionProgramme: admissionProgramme._id,
-    email,
+    studentEmail: email,
     isDeleted: false,
   });
 
@@ -323,10 +417,12 @@ const createStudentApplicationService = async (
 
     const application = await StudentApplication.create({
       ...payload,
-      email,
+
+      studentEmail: email,
       emailVerified: true,
       applicationNumber,
-      photograph: {
+
+      photo: {
         documentType: "PHOTOGRAPH",
         label: "Student Photograph",
         url: photograph.url,
@@ -338,7 +434,7 @@ const createStudentApplicationService = async (
       documents: uploadedDocuments,
       status: "SUBMITTED",
       admissionProgramme: new Types.ObjectId(payload.admissionProgramme),
-    });
+    } as any);
 
     await redisClient.del(getVerifiedEmailKey(email));
 
@@ -521,6 +617,24 @@ const reviewStudentApplicationService = async (
 
   await application.save();
 
+  // Sends email to the student for application correction
+  if (payload.status === "CORRECTION_REQUIRED") {
+    const frontEndUrl = process.env.CLIENT_URL?.replace(/\/$/, "");
+
+    if (!frontEndUrl) {
+      throw new AppError(500, "CLIENT_URL is not configured");
+    }
+
+    const correctionUrl = `${frontEndUrl}/student-application/correction/${application.applicationNumber}`;
+
+    await sendStudentApplicationCorrectionEmail({
+      email: application.studentEmail,
+      applicationNumber: application.applicationNumber,
+      correctionMessage,
+      correctionUrl,
+    });
+  }
+
   return application;
 };
 
@@ -532,7 +646,7 @@ const requestCorrectionOTPService = async (
 
   const application = await StudentApplication.findOne({
     applicationNumber,
-    email: normalizedEmail,
+    studentEmail: normalizedEmail,
     isDeleted: false,
   });
 
@@ -588,7 +702,7 @@ const verifyCorrectionOTPService = async (
 
   const application = await StudentApplication.findOne({
     applicationNumber,
-    email: normalizedEmail,
+    studentEmail: normalizedEmail,
     isDeleted: false,
   });
 
@@ -636,6 +750,7 @@ const verifyCorrectionOTPService = async (
     applicationNumber,
     emailVerified: true,
     message: "Correction email verified successfully",
+    application,
   };
 };
 
@@ -673,7 +788,9 @@ const resubmitStudentApplicationService = async (
   }
 
   const photographFile = files.photograph?.[0];
+
   const documentFiles = files.documents || [];
+
   const documentTypes: string[] = payload.documentTypes || [];
 
   if (documentFiles.length !== documentTypes.length) {
@@ -725,14 +842,14 @@ const resubmitStudentApplicationService = async (
         resourceType: uploadedPhoto.resourceType,
       });
 
-      if (application.photograph?.publicId) {
+      if ((application as any).photo?.publicId) {
         oldMediaToDelete.push({
-          publicId: application.photograph.publicId,
-          resourceType: application.photograph.resourceType,
+          publicId: (application as any).photo.publicId,
+          resourceType: (application as any).photo.resourceType,
         });
       }
 
-      application.photograph = {
+      (application as any).photo = {
         documentType: "PHOTOGRAPH",
         label: "Student Photograph",
         url: uploadedPhoto.url,
@@ -840,7 +957,7 @@ const resubmitStudentApplicationService = async (
     const mergedDocuments = [...existingDocuments, ...newDocuments];
 
     // 4. Check required documents against the merged application.
-    if (!application.photograph?.url) {
+    if (!(application as any).photo?.url) {
       throw new AppError(400, "Student photograph is required");
     }
 
@@ -866,7 +983,8 @@ const resubmitStudentApplicationService = async (
       "email",
       "emailVerified",
       "documentTypes",
-      "photograph",
+      "photograph", // Multer upload field; not a payload model property
+      "photo",
       "documents",
       "status",
       "adminRemarks",
@@ -918,6 +1036,7 @@ const resubmitStudentApplicationService = async (
 export const StudentApplicationServices = {
   requestApplicationOTPService,
   verifyApplicationOTPService,
+  findExistingStudentForApplicationService,
   createStudentApplicationService,
   getAllStudentApplicationsService,
   getSingleStudentApplicationService,

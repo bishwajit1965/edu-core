@@ -33,17 +33,17 @@ export interface IStudentApplication {
   admissionProgramme: Types.ObjectId;
 
   // Applicant information
-  studentName: string;
+  name: string;
   dateOfBirth: Date;
   gender: "MALE" | "FEMALE" | "OTHER";
-  email: string;
+  studentEmail: string;
   emailVerified: boolean;
-  photograph: IStudentApplicationDocument;
+  photo: IStudentApplicationDocument;
 
   // Parents' information
   fatherName: string;
   fatherOccupation: string;
-  fatherNid?: string;
+  fatherNationalId?: string;
 
   motherName: string;
   motherOccupation: string;
@@ -51,7 +51,7 @@ export interface IStudentApplication {
   // Guardian information
   guardianMobile: string;
   // guardianMobileVerified: boolean;
-  familyIncome?: number;
+  yearlyFamilyIncome?: number;
 
   // Addresses
   presentAddress: IApplicationAddress;

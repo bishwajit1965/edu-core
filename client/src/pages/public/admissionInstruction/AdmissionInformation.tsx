@@ -117,7 +117,7 @@ const AdmissionInformation = () => {
             specialData={academicSession}
             actions={
               <div>
-                <Button size="xs" variant="primary" href="/">
+                <Button size="xs" variant="emerald" href="/">
                   <Home size={18} /> Go Home
                 </Button>
               </div>

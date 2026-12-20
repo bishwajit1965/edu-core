@@ -14,7 +14,8 @@ type ButtonVariant =
   | "warning"
   | "danger"
   | "outline"
-  | "teal";
+  | "teal"
+  | "emerald";
 type IconPosition = "left" | "right";
 type ButtonSize = "xs" | "sm" | "md" | "lg";
 
@@ -62,6 +63,9 @@ const variantClasses: Record<ButtonVariant, string> = {
     "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus-visible:ring-gray-400",
 
   teal: "border border-teal-300 bg-teal-500 text-white hover:bg-teal-700 focus-visible:ring-teal-400",
+
+  emerald:
+    "border border-teal-300 bg-emerald-500 text-white hover:bg-emerald-700 focus-visible:ring-emerald-400",
 
   warning:
     "bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-500",

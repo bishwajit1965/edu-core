@@ -1,4 +1,3 @@
-export * from "./auth.constant.js";
 export * from "./gallery.constant.js";
 export * from "./notice.constant.js";
 export * from "./admission.instructions.constant.js";

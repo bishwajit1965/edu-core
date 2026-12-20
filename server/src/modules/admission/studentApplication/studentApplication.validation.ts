@@ -48,19 +48,19 @@ export const createStudentApplicationValidationSchema = z
       .string()
       .regex(/^[0-9a-fA-F]{24}$/, "Invalid admission programme ID"),
 
-    studentName: z.string().trim().min(2).max(120),
+    name: z.string().trim().min(2).max(120),
 
     dateOfBirth: z.coerce.date(),
 
     gender: z.enum(["MALE", "FEMALE", "OTHER"]),
 
-    email: z.string().trim().email(),
+    studentEmail: z.string().trim().email(),
 
     fatherName: z.string().trim().min(2).max(120),
 
     fatherOccupation: z.string().trim().min(2).max(100),
 
-    fatherNid: z
+    fatherNationalId: z
       .string()
       .trim()
       .regex(/^(\d{10}|\d{13}|\d{17})$/, "Invalid NID number")
@@ -76,7 +76,7 @@ export const createStudentApplicationValidationSchema = z
       .trim()
       .regex(/^(?:\+?88)?01[3-9]\d{8}$/, "Invalid Bangladesh mobile number"),
 
-    familyIncome: z.coerce.number().min(0).optional(),
+    yearlyFamilyIncome: z.coerce.number().min(0).optional(),
 
     presentAddress: multipartAddressSchema,
 
@@ -107,7 +107,7 @@ export const correctStudentApplicationValidationSchema =
   createStudentApplicationValidationSchema
     .omit({
       admissionProgramme: true,
-      email: true,
+      studentEmail: true,
     })
     .partial()
     .strict();

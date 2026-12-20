@@ -48,6 +48,14 @@ export interface IGuardian {
   photo?: MediaReference;
 }
 
+export interface IStudentAddress {
+  village: string;
+  postOffice: string;
+  postCode: string;
+  upazila: string;
+  district: string;
+}
+
 export interface ITCClearance {
   status: TClearanceStatus;
   verifiedBy: string;
@@ -70,6 +78,7 @@ export interface ITCDetails {
 }
 
 export interface IStudent {
+  // Student
   studentId: string;
   name: string;
   dateOfBirth?: Date;
@@ -79,6 +88,7 @@ export interface IStudent {
   birthRegistrationNumber: string;
   academicHistory: IStudentAcademicHistory[];
 
+  // Student parent related
   fatherName?: string;
   fatherOccupation: string;
   fatherNationalId?: string;
@@ -87,24 +97,30 @@ export interface IStudent {
   yearlyFamilyIncome: number;
   guardians: IGuardian[];
 
-  presentAddress?: string;
-  permanentAddress?: string;
+  // student Address
+  presentAddress?: IStudentAddress;
+  permanentAddress?: IStudentAddress;
+  isPermanentAddressSame: boolean;
 
+  // Admission related
   admissionDate: Date;
   admissionType: TStudentAdmissionType;
   tcDetails?: ITCDetails;
 
+  // Academic related
   academicSession: string;
   className: string;
   group?: string;
   section?: string;
   rollNumber?: string;
 
+  // Education Board
   educationBoard?: string;
   boardRegistrationNumber?: string;
   registrationYear?: number;
   boardRollNumber?: string;
 
+  // Dues & library
   duesClearance: ITCClearance;
   libraryClearance: ITCClearance;
 

@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Request, RequestHandler, Response } from "express";
 
 import catchAsync from "../../../utils/catchAsync.js";
 import sendResponse from "../../../utils/sendResponse.js";
@@ -9,7 +9,7 @@ import AppError from "../../../errors/AppError.js";
 /**
  * Request email OTP
  */
-const requestApplicationOTP = catchAsync(
+const requestApplicationOTP: RequestHandler = catchAsync(
   async (req: Request, res: Response) => {
     const result =
       await StudentApplicationServices.requestApplicationOTPService(
@@ -41,6 +41,26 @@ const verifyApplicationOTP = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
+/**
+ * FETCH STUDENT DATA FOR AUTO FILLING FORM WHILE APPLICATION
+ */
+const findExistingStudentForApplication = catchAsync(
+  async (req: Request, res: Response) => {
+    const email = typeof req.query.email === "string" ? req.query.email : "";
+    const result =
+      await StudentApplicationServices.findExistingStudentForApplicationService(
+        email,
+      );
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: result.message,
+      data: result,
+    });
+  },
+);
 
 /**
  * Submit student application
@@ -187,6 +207,7 @@ const resubmitStudentApplication = catchAsync(
 export const StudentApplicationControllers = {
   requestApplicationOTP,
   verifyApplicationOTP,
+  findExistingStudentForApplication,
   createStudentApplication,
   getAllStudentApplications,
   getSingleStudentApplication,

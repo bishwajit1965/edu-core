@@ -64,8 +64,11 @@ const DataTable = <T,>({
     setCurrentPage(1);
   };
 
+  // For Safety check
+  const safeData = Array.isArray(data) ? data : [];
+
   // Sort data without mutating the original array
-  const sortedData = [...data].sort((a, b) => {
+  const sortedData = [...safeData].sort((a, b) => {
     if (!sortKey) return 0;
 
     const valueA = a[sortKey];
@@ -94,6 +97,7 @@ const DataTable = <T,>({
 
   // Pagination calculations
   const totalRecords = sortedData.length;
+
   const totalPages = Math.ceil(totalRecords / pageSize);
 
   const activePage = Math.min(currentPage, Math.max(totalPages, 1));

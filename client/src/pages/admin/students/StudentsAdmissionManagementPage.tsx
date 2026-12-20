@@ -28,6 +28,7 @@ import {
   softDeleteStudent,
   getDeletedStudents,
   restoreStudent,
+  type StudentAddress,
 } from "../../../features/students/studentsApi.js";
 import {
   showSuccess,
@@ -64,6 +65,14 @@ const occupationOptions = [
   { value: "Unemployed", label: "Unemployed" },
   { value: "Other", label: "Other" },
 ];
+
+const emptyAddress: StudentAddress = {
+  village: "",
+  postOffice: "",
+  postCode: "",
+  upazila: "",
+  district: "",
+};
 
 const StudentsAdmissionManagementPage = () => {
   const [students, setStudents] = useState<Student[]>([]);
@@ -132,8 +141,9 @@ const StudentsAdmissionManagementPage = () => {
     guardianRelationship: "Father",
     guardianPhone: "",
     guardianEmail: "",
-    presentAddress: "",
-    permanentAddress: "",
+    presentAddress: { ...emptyAddress },
+    permanentAddress: { ...emptyAddress },
+    isPermanentAddressSame: false,
     fatherOccupation: "",
     fatherOccupationOther: "",
     yearlyFamilyIncome: "",
@@ -172,8 +182,9 @@ const StudentsAdmissionManagementPage = () => {
       guardianRelationship: "Father",
       guardianPhone: "",
       guardianEmail: "",
-      presentAddress: "",
-      permanentAddress: "",
+      presentAddress: { ...emptyAddress },
+      permanentAddress: { ...emptyAddress },
+      isPermanentAddressSame: false,
       fatherOccupation: "",
       fatherOccupationOther: "",
       yearlyFamilyIncome: "",
@@ -241,6 +252,8 @@ const StudentsAdmissionManagementPage = () => {
     queryFn: getPublicInstitutionSettings,
   });
 
+  console.log("Settings", settings);
+
   // FETCH PUBLIC SCIENCE SUBJECTS COMBINATION SETTINGS
   const { data: subjectConfigurationsScience } = usePublicApiQuery({
     key: [...PUBLIC_API_KEYS.SCIENCE_SUBJECTS_COMBINATION],
@@ -303,6 +316,26 @@ const StudentsAdmissionManagementPage = () => {
     setEditingStudent(null);
   };
 
+  const updatePresentAddress = (address: StudentAddress) => {
+    setForm((previous) => ({
+      ...previous,
+      presentAddress: address,
+      permanentAddress: previous.isPermanentAddressSame
+        ? { ...address }
+        : previous.permanentAddress,
+    }));
+  };
+
+  const handleSameAddressChange = (checked: boolean) => {
+    setForm((previous) => ({
+      ...previous,
+      isPermanentAddressSame: checked,
+      permanentAddress: checked
+        ? { ...previous.presentAddress }
+        : { ...emptyAddress },
+    }));
+  };
+
   const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -355,18 +388,27 @@ const StudentsAdmissionManagementPage = () => {
             ...(form.guardianEmail.trim() && {
               email: form.guardianEmail.trim(),
             }),
-            ...(form.presentAddress.trim() && {
-              address: form.presentAddress.trim(),
+            ...(Object.values(form.presentAddress).some((value) =>
+              value.trim(),
+            ) && {
+              address: Object.values(form.presentAddress)
+                .filter(Boolean)
+                .join(", "),
             }),
           },
         ],
 
-        ...(form.presentAddress.trim() && {
-          presentAddress: form.presentAddress.trim(),
+        ...(Object.values(form.presentAddress).some((value) =>
+          value.trim(),
+        ) && {
+          presentAddress: form.presentAddress,
         }),
-        ...(form.permanentAddress.trim() && {
-          permanentAddress: form.permanentAddress.trim(),
+        ...(Object.values(form.permanentAddress).some((value) =>
+          value.trim(),
+        ) && {
+          permanentAddress: form.permanentAddress,
         }),
+        isPermanentAddressSame: form.isPermanentAddressSame,
 
         admissionDate: form.admissionDate,
         admissionType: form.admissionType,
@@ -681,8 +723,9 @@ const StudentsAdmissionManagementPage = () => {
       guardianRelationship: guardian?.relationship ?? "Father",
       guardianPhone: guardian?.phone ?? "",
       guardianEmail: guardian?.email ?? "",
-      presentAddress: student.presentAddress ?? guardian?.address ?? "",
-      permanentAddress: student.permanentAddress ?? "",
+      presentAddress: student.presentAddress ?? { ...emptyAddress },
+      permanentAddress: student.permanentAddress ?? { ...emptyAddress },
+      isPermanentAddressSame: false,
       fatherOccupation: occupationOptions.some(
         (option) => option.value === fatherOccupation,
       )
@@ -950,6 +993,7 @@ const StudentsAdmissionManagementPage = () => {
           encType="multipart/form-data"
         >
           <Card
+            serial={1}
             title="Personal Information"
             description="Enter the student's personal and family details."
           >
@@ -1092,6 +1136,7 @@ const StudentsAdmissionManagementPage = () => {
             </div>
           </Card>
           <Card
+            serial={2}
             title="Guardian Information"
             description="Provide the primary guardian's contact details."
           >
@@ -1161,31 +1206,86 @@ const StudentsAdmissionManagementPage = () => {
               </div>
             </div>
           </Card>
-          <Card
-            title="Address Information"
-            description="Enter the student's present and permanent addresses."
-          >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Textarea
-                label="Present Address"
-                name="presentAddress"
-                value={form.presentAddress}
-                onChange={handleFormChange}
-                placeholder="Enter present address"
-                rows={3}
-              />
 
-              <Textarea
-                label="Permanent Address"
-                name="permanentAddress"
-                value={form.permanentAddress}
-                onChange={handleFormChange}
-                placeholder="Enter permanent address"
-                rows={3}
-              />
-            </div>
-          </Card>
+          {/* Address information */}
+
           <Card
+            serial={3}
+            title="Address Information"
+            description="Provide the correct present and Permanent address."
+          >
+            {(
+              [
+                ["village", "Village / House / Road"],
+                ["postOffice", "Post Office"],
+                ["postCode", "Post Code"],
+                ["upazila", "Upazila"],
+                ["district", "District"],
+              ] as const
+            ).map(([key, label]) => (
+              <div key={key} className="mb-4">
+                <label className="mb-2 block text-sm font-medium">
+                  Present {label} *
+                </label>
+                <Input
+                  value={form.presentAddress[key]}
+                  onChange={(e) =>
+                    updatePresentAddress({
+                      ...form.presentAddress,
+                      [key]: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+            ))}
+
+            <label className="my-5 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.isPermanentAddressSame}
+                onChange={(e) => handleSameAddressChange(e.target.checked)}
+              />
+              Permanent address is the same as present address.
+            </label>
+
+            <h4 className="mb-4 font-semibold text-gray-700">
+              Permanent Address
+            </h4>
+
+            {(
+              [
+                ["village", "Village / House / Road"],
+                ["postOffice", "Post Office"],
+                ["postCode", "Post Code"],
+                ["upazila", "Upazila"],
+                ["district", "District"],
+              ] as const
+            ).map(([key, label]) => (
+              <div key={key} className="mb-4">
+                <label className="mb-2 block text-sm font-medium">
+                  Permanent {label} *
+                </label>
+                <Input
+                  value={form.permanentAddress[key]}
+                  disabled={form.isPermanentAddressSame}
+                  onChange={(e) =>
+                    setForm((previous) => ({
+                      ...previous,
+                      permanentAddress: {
+                        ...previous.permanentAddress,
+                        [key]: e.target.value,
+                      },
+                    }))
+                  }
+                  required
+                />
+              </div>
+            ))}
+          </Card>
+
+          <Card
+            serial={4}
             title="Admission and Academic Placement"
             description="Record the admission type and current academic placement."
           >
@@ -1363,6 +1463,7 @@ const StudentsAdmissionManagementPage = () => {
 
           {form.admissionType === "tc" && (
             <Card
+              serial={5}
               title="Transfer Certificate Details"
               description="Enter the previous institution and transfer certificate information."
             >
@@ -1746,8 +1847,6 @@ const StudentsAdmissionManagementPage = () => {
           </table>
         </div>
       )}
-
-      {/* Student Modal */}
 
       {/* Student Modal */}
       <Modal

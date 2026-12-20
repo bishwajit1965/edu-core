@@ -1,14 +1,7 @@
 import axiosInstance from "../../lib/axios";
+import type { StudentApplicationStatus } from "../publicApiServices/studentApplicationPublicApiService/studentApplicationPublicApiService.js";
 
 // ===================== TYPES =====================
-
-export type StudentApplicationStatus =
-  | "SUBMITTED"
-  | "UNDER_REVIEW"
-  | "CORRECTION_REQUIRED"
-  | "RESUBMITTED"
-  | "APPROVED"
-  | "REJECTED";
 
 export interface IApplicationAddress {
   village: string;
@@ -64,22 +57,22 @@ export interface IStudentApplication {
 
   admissionProgramme: IAdmissionProgrammeInfo | string;
 
-  studentName: string;
+  name: string;
   dateOfBirth: string;
   gender: "MALE" | "FEMALE" | "OTHER";
-  email: string;
+  studentEmail: string;
   emailVerified: boolean;
-  photograph: IStudentApplicationDocument;
+  photo: IStudentApplicationDocument;
 
   fatherName: string;
   fatherOccupation: string;
-  fatherNid?: string;
+  fatherNationalId?: string;
 
   motherName: string;
   motherOccupation: string;
 
   guardianMobile: string;
-  familyIncome?: number;
+  yearlyFamilyIncome?: number;
 
   presentAddress: IApplicationAddress;
   permanentAddress: IApplicationAddress;
