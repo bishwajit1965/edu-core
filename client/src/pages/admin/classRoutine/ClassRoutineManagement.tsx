@@ -19,7 +19,11 @@ import Input from "../../../components/ui/Input";
 import { normalizeDate } from "../../../helpers/NormalizeDate";
 import { useApiMutation } from "../../../hooks/apiMutation/useApiMutation.js";
 import { useQueryClient } from "@tanstack/react-query";
-import { confirmDelete, showError } from "../../../utils/alert.js";
+import {
+  confirmDelete,
+  confirmWithdraw,
+  showError,
+} from "../../../utils/alert.js";
 import Textarea from "../../../components/ui/Textarea.js";
 import { getAllAcademicProgrammes } from "../../../features/admission/academicProgrammeApiService";
 import Select from "../../../components/ui/Select.js";
@@ -37,7 +41,6 @@ const ClassRoutineManagement = () => {
   const queryClient = useQueryClient();
   const [searchValue, setSearchValue] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [classRoutine, setClassRoutine] = useState<IClassRoutine | null>(null);
   const [classRoutineSelected, setClassRoutineSelected] =
     useState<IClassRoutine | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -45,9 +48,6 @@ const ClassRoutineManagement = () => {
   const [routineFile, setRoutineFile] = useState<File | null>(null);
   const routine = classRoutineSelected;
   const isEditing = Boolean(routine);
-
-  console.log("CLASS ROUTINE", classRoutine);
-  console.log("CLASS ROUTINE SELECTED", classRoutineSelected);
 
   const [formData, setFormData] = useState<ClassRoutineFormData>(initialStates);
 
@@ -276,7 +276,7 @@ const ClassRoutineManagement = () => {
   ) => {
     try {
       setIsSubmitting(true);
-      setClassRoutine(null);
+
       await routineUpdateStatusMutation.mutateAsync({
         id,
         status,
@@ -284,23 +284,29 @@ const ClassRoutineManagement = () => {
       handleSelectClassRoutine(id);
       await handleRefetch();
     } catch (error) {
+      showError("Encountered error!");
       console.error("Error in activate or unpublish class routine!", error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Unpublish / deactivate handler
+  // Unpublish / deactivate handler (not revokable)
   const handleWithdrawClassRoutine = async (
     id: string,
     withdrawalReason: string,
   ) => {
     try {
       setIsSubmitting(true);
-      setClassRoutine(null);
+
+      const confirmed = await confirmWithdraw();
+      if (!confirmed.isConfirmed) return;
+
       await routineWithdrawMutation.mutateAsync({ id, withdrawalReason });
+
       handleSelectClassRoutine(id);
     } catch (error) {
+      showError("Encountered error!");
       console.error("Error in withdrawing class routine.", error);
     } finally {
       setIsSubmitting(false);
@@ -314,18 +320,17 @@ const ClassRoutineManagement = () => {
       if (!confirmed.isConfirmed) return;
 
       await routineDeleteMutation.mutateAsync({ classRoutineId });
+
       await handleRefetch();
     } catch (error) {
       showError("Encountered error!");
       console.error(error);
     }
-    setClassRoutine(null);
     handleSelectClassRoutine(classRoutineId);
   };
 
   const handleCloseModal = () => {
     setIsCreateModalOpen(false);
-    setClassRoutine(null);
     setClassRoutineSelected(null);
     setIsViewModalOpen(false);
   };
@@ -525,6 +530,7 @@ const ClassRoutineManagement = () => {
             isOpen={isViewModalOpen}
             onClose={handleCloseModal}
             title="Class Routine Details"
+            icon={<LucideIcon.Eye size={20} />}
           >
             <div className="space-y-4">
               <div className="grid lg:grid-cols-1 grid-cols-1">
@@ -579,8 +585,8 @@ const ClassRoutineManagement = () => {
                         className="text-primary text-normal flex items-center gap-x-1.5"
                         title="Class Routine"
                       >
-                        <FileText size={24} />{" "}
-                        <span className="text-sm border px-2.5 py-0.5 rounded-full bg-indigo-500 text-white hover:bg-indigo-700 tracking-[0.1rem]">
+                        <FileText size={25} />{" "}
+                        <span className="text-sm border px-2.5 py-0.75 rounded-full bg-indigo-500 text-white hover:bg-indigo-700 tracking-[0.1rem]">
                           View PDF
                         </span>
                       </a>
@@ -597,7 +603,9 @@ const ClassRoutineManagement = () => {
                 <div className="">
                   <p className="text-xs mb-0.5">Routine Status</p>
                   <p className="font-semibold">
-                    <span className="border border-indigo-500 px-3 py-0.5 bg-indigo-500 rounded-full shadow text-white text-sm tracking-[0.2rem]">
+                    <span
+                      className={`border px-3 py-0.75  rounded-full shadow text-sm tracking-[0.2rem] ${routine?.status === "WITHDRAWN" ? "bg-red-500 border-red-500 text-white" : "border-indigo-500 bg-indigo-500 text-white"}`}
+                    >
                       {routine?.status ?? ""}
                     </span>
                   </p>
@@ -615,6 +623,13 @@ const ClassRoutineManagement = () => {
           <Modal
             isOpen={isCreateModalOpen}
             onClose={handleCloseModal}
+            icon={
+              classRoutineSelected ? (
+                <LucideIcon.Edit size={18} />
+              ) : (
+                <LucideIcon.Save size={18} />
+              )
+            }
             title={
               classRoutineSelected
                 ? "Edit Class Routine"

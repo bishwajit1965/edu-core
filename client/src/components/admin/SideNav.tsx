@@ -15,6 +15,7 @@ import {
   BookOpenCheckIcon,
   ClipboardListIcon,
   LucideCertificate,
+  LucideFilePenLine,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 interface SideNavProps {
@@ -130,7 +131,7 @@ const SideNav = ({ onNavigate }: SideNavProps) => {
       id: 18,
       name: "Class Routine",
       path: "/admin/dashboard/class-routine-management",
-      icon: <ClipboardListIcon size={size} />,
+      icon: <LucideFilePenLine size={size} />,
     },
   ];
 

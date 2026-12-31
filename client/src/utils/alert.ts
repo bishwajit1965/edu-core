@@ -61,6 +61,21 @@ export const confirmPublish = (message = "This action will publish this!") => {
     confirmButtonText: "Yes, publish it!",
   });
 };
+
+export const confirmWithdraw = (
+  message = "This action will withdraw this permanently!",
+) => {
+  return Swal.fire({
+    title: "Are you sure?",
+    text: message,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Yes, withdraw it!",
+  });
+};
+
 export const confirmArchive = (message = "This action will archive this!") => {
   return Swal.fire({
     title: "Are you sure?",

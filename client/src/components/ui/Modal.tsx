@@ -9,6 +9,7 @@ type ModalProps = {
   children?: ReactNode;
   className?: string;
   showClose?: boolean;
+  icon?: ReactNode;
 };
 
 export default function Modal({
@@ -18,6 +19,7 @@ export default function Modal({
   children,
   className,
   showClose = true,
+  icon,
 }: ModalProps) {
   if (!isOpen) return null;
 
@@ -43,7 +45,7 @@ export default function Modal({
         {title && (
           <div className="bg-base-300 border-b border-base-content/20 rounded-t-xl px-4 py-2.5 shadow">
             <h2 className="lg:text-xl text-lg font-bold flex items-center gap-x-4">
-              {title}
+              {icon ? icon : null} {title}
             </h2>
           </div>
         )}
