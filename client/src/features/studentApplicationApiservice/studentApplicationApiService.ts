@@ -1,185 +1,197 @@
-import axiosInstance from "../../lib/axios";
-import type { StudentApplicationStatus } from "../publicApiServices/studentApplicationPublicApiService/studentApplicationPublicApiService.js";
+// import axiosInstance from "../../lib/axios";
+// import type { StudentApplicationStatus } from "../publicApiServices/studentApplicationPublicApiService/studentApplicationPublicApiService.js";
 
-// ===================== TYPES =====================
+// /** ========================================================
+// / * THIS FILE IS FOR ADMIN PANEL -> STUDENT MANAGEMENT PAGE
+// / * ========================================================*/
 
-export interface IApplicationAddress {
-  village: string;
-  postOffice: string;
-  postCode: string;
-  upazila: string;
-  district: string;
-}
+// // ===================== TYPES =====================
+// export interface IApplicationAddress {
+//   village: string;
+//   postOffice: string;
+//   postCode: string;
+//   upazila: string;
+//   district: string;
+// }
 
-export interface IStudentApplicationDocument {
-  documentType: string;
-  label: string;
-  url: string;
-  publicId: string;
-  resourceType: "image" | "raw";
-  format?: string;
-  bytes?: number;
-}
+// export interface IStudentApplicationDocument {
+//   documentType: string;
+//   label: string;
+//   url: string;
+//   publicId: string;
+//   resourceType: "image" | "raw";
+//   format?: string;
+//   bytes?: number;
+// }
 
-export interface IApplicationReviewHistory {
-  status: StudentApplicationStatus;
-  adminRemarks?: string;
-  correctionMessage?: string;
-  reviewedBy:
-    | string
-    | {
-        _id: string;
-        name: string;
-        email: string;
-      };
-  reviewedAt: string;
-}
+// export interface IApplicationReviewHistory {
+//   status: StudentApplicationStatus;
+//   adminRemarks?: string;
+//   correctionMessage?: string;
+//   reviewedBy:
+//     | string
+//     | {
+//         _id: string;
+//         name: string;
+//         email: string;
+//       };
+//   reviewedAt: string;
+// }
 
-export interface IAcademicProgrammeInfo {
-  _id: string;
-  name: string;
-  code: string;
-  level: string;
-}
+// export interface IAcademicProgrammeInfo {
+//   _id: string;
+//   name: string;
+//   code: string;
+//   level: string;
+// }
 
-export interface IAdmissionProgrammeInfo {
-  _id: string;
-  academicProgramme: IAcademicProgrammeInfo;
-  academicSession: string;
-  applicationStartDate: string;
-  applicationEndDate: string;
-  isAdmissionOpen: boolean;
-}
+// export interface IAdmissionProgrammeInfo {
+//   _id: string;
+//   academicProgramme: IAcademicProgrammeInfo;
+//   academicSession: string;
+//   applicationStartDate: string;
+//   applicationEndDate: string;
+//   isAdmissionOpen: boolean;
+// }
 
-export interface IStudentApplication {
-  _id: string;
-  applicationNumber: string;
+// export interface IStudentApplication {
+//   _id: string;
+//   applicationNumber: string;
 
-  admissionProgramme: IAdmissionProgrammeInfo | string;
+//   admissionProgramme: IAdmissionProgrammeInfo | string;
 
-  name: string;
-  dateOfBirth: string;
-  gender: "MALE" | "FEMALE" | "OTHER";
-  studentEmail: string;
-  emailVerified: boolean;
-  photo: IStudentApplicationDocument;
+//   name: string;
+//   dateOfBirth: string;
+//   gender: "MALE" | "FEMALE" | "OTHER";
+//   studentEmail: string;
+//   emailVerified: boolean;
+//   photo: IStudentApplicationDocument;
 
-  fatherName: string;
-  fatherOccupation: string;
-  fatherNationalId?: string;
+//   existingStudent?:
+//     | string
+//     | {
+//         _id: string;
+//         studentId: string;
+//       };
 
-  motherName: string;
-  motherOccupation: string;
+//   studentId?: string;
 
-  guardianMobile: string;
-  yearlyFamilyIncome?: number;
+//   fatherName: string;
+//   fatherOccupation: string;
+//   fatherNationalId?: string;
 
-  presentAddress: IApplicationAddress;
-  permanentAddress: IApplicationAddress;
-  isPermanentAddressSame: boolean;
+//   motherName: string;
+//   motherOccupation: string;
 
-  previousInstitution: string;
-  previousClass: string;
-  previousRoll?: string;
-  previousRegistrationNumber?: string;
-  previousGPA?: number;
+//   guardianMobile: string;
+//   yearlyFamilyIncome?: number;
 
-  documents: IStudentApplicationDocument[];
+//   presentAddress: IApplicationAddress;
+//   permanentAddress: IApplicationAddress;
+//   isPermanentAddressSame: boolean;
 
-  status: StudentApplicationStatus;
-  adminRemarks?: string;
-  correctionMessage?: string;
+//   previousInstitution: string;
+//   previousClass: string;
+//   previousRoll?: string;
+//   previousRegistrationNumber?: string;
+//   previousGPA?: number;
 
-  reviewHistory: IApplicationReviewHistory[];
+//   documents: IStudentApplicationDocument[];
 
-  resubmissionCount: number;
-  lastResubmittedAt?: string;
+//   status: StudentApplicationStatus;
+//   adminRemarks?: string;
+//   correctionMessage?: string;
 
-  reviewedBy?:
-    | {
-        _id: string;
-        name: string;
-        email: string;
-      }
-    | string;
+//   reviewHistory: IApplicationReviewHistory[];
 
-  reviewedAt?: string;
+//   resubmissionCount: number;
+//   lastResubmittedAt?: string;
 
-  isDeleted: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
+//   reviewedBy?:
+//     | {
+//         _id: string;
+//         name: string;
+//         email: string;
+//       }
+//     | string;
 
-export interface IStudentApplicationPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
+//   reviewedAt?: string;
 
-export interface IStudentApplicationListResponse {
-  meta: IStudentApplicationPagination;
-  applications: IStudentApplication[];
-}
+//   isDeleted: boolean;
+//   createdAt?: string;
+//   updatedAt?: string;
+// }
 
-export interface IStudentApplicationQuery {
-  page?: number;
-  limit?: number;
-  status?: StudentApplicationStatus;
-  admissionProgramme?: string;
-}
+// export interface IStudentApplicationPagination {
+//   page: number;
+//   limit: number;
+//   total: number;
+//   totalPages: number;
+// }
 
-export interface ReviewStudentApplicationPayload {
-  status: StudentApplicationStatus;
-  adminRemarks?: string;
-  correctionMessage?: string;
-}
+// export interface IStudentApplicationListResponse {
+//   meta: IStudentApplicationPagination;
+//   applications: IStudentApplication[];
+// }
 
-interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
+// export interface IStudentApplicationQuery {
+//   page?: number;
+//   limit?: number;
+//   status?: StudentApplicationStatus;
+//   admissionProgramme?: string;
+// }
 
-// ===================== ENDPOINT =====================
+// export interface ReviewStudentApplicationPayload {
+//   status: StudentApplicationStatus;
+//   adminRemarks?: string;
+//   correctionMessage?: string;
+// }
 
-const STUDENT_APPLICATION_ENDPOINT = "/student-applications";
+// interface ApiResponse<T> {
+//   success: boolean;
+//   message: string;
+//   data: T;
+// }
 
-// ===================== ADMIN APIs =====================
+// // ===================== ENDPOINT =====================
 
-// GET ALL STUDENT APPLICATIONS
-export const getAllStudentApplications = async (
-  params: IStudentApplicationQuery = {},
-): Promise<IStudentApplicationListResponse> => {
-  const response = await axiosInstance.get<
-    ApiResponse<IStudentApplicationListResponse>
-  >(STUDENT_APPLICATION_ENDPOINT, {
-    params,
-  });
+// const STUDENT_APPLICATION_ENDPOINT = "/student-applications";
 
-  return response.data.data;
-};
+// // ===================== ADMIN APIs =====================
 
-// GET SINGLE STUDENT APPLICATION
-export const getStudentApplicationById = async (
-  id: string,
-): Promise<IStudentApplication> => {
-  const response = await axiosInstance.get<ApiResponse<IStudentApplication>>(
-    `${STUDENT_APPLICATION_ENDPOINT}/${id}`,
-  );
+// // GET ALL STUDENT APPLICATIONS
+// export const getAllStudentApplications = async (
+//   params: IStudentApplicationQuery = {},
+// ): Promise<IStudentApplicationListResponse> => {
+//   const response = await axiosInstance.get<
+//     ApiResponse<IStudentApplicationListResponse>
+//   >(STUDENT_APPLICATION_ENDPOINT, {
+//     params,
+//   });
 
-  return response.data.data;
-};
+//   return response.data.data;
+// };
 
-// REVIEW STUDENT APPLICATION
-export const reviewStudentApplication = async (
-  id: string,
-  payload: ReviewStudentApplicationPayload,
-): Promise<IStudentApplication> => {
-  const response = await axiosInstance.patch<ApiResponse<IStudentApplication>>(
-    `${STUDENT_APPLICATION_ENDPOINT}/${id}/review`,
-    payload,
-  );
+// // GET SINGLE STUDENT APPLICATION
+// export const getStudentApplicationById = async (
+//   id: string,
+// ): Promise<IStudentApplication> => {
+//   const response = await axiosInstance.get<ApiResponse<IStudentApplication>>(
+//     `${STUDENT_APPLICATION_ENDPOINT}/${id}`,
+//   );
 
-  return response.data.data;
-};
+//   return response.data.data;
+// };
+
+// // REVIEW STUDENT APPLICATION
+// export const reviewStudentApplication = async (
+//   id: string,
+//   payload: ReviewStudentApplicationPayload,
+// ): Promise<IStudentApplication> => {
+//   const response = await axiosInstance.patch<ApiResponse<IStudentApplication>>(
+//     `${STUDENT_APPLICATION_ENDPOINT}/${id}/review`,
+//     payload,
+//   );
+
+//   return response.data.data;
+// };

@@ -86,7 +86,9 @@ const requestApplicationOTPService = async (email: string) => {
  */
 const verifyApplicationOTPService = async (email: string, otp: string) => {
   const normalizedEmail = normalizeEmail(email);
+
   const otpKey = getOTPKey(normalizedEmail);
+
   const attemptsKey = `${otpKey}:attempts`;
 
   const storedOTP = await redisClient.get(otpKey);
@@ -246,6 +248,36 @@ const createStudentApplicationService = async (
       400,
       "Please verify your email before submitting the application",
     );
+  }
+
+  const existingStudents = await Student.find({
+    studentEmail: email,
+    isDeleted: false,
+  })
+    .select("_id studentId fatherNationalId")
+    .lean();
+
+  if (existingStudents.length > 1) {
+    throw new AppError(
+      409,
+      "Multiple student records found. Please contact the administration.",
+    );
+  }
+
+  const existingStudent = existingStudents[0];
+
+  if (existingStudent) {
+    if (
+      !payload.studentId ||
+      payload.studentId !== existingStudent.studentId ||
+      !payload.fatherNationalId ||
+      payload.fatherNationalId !== existingStudent.fatherNationalId
+    ) {
+      throw new AppError(
+        403,
+        "Existing student identity could not be confirmed. Please contact the administration.",
+      );
+    }
   }
 
   const admissionProgramme = await AdmissionProgramme.findOne({
@@ -422,6 +454,9 @@ const createStudentApplicationService = async (
       emailVerified: true,
       applicationNumber,
 
+      existingStudent: existingStudent?._id ?? null,
+      studentId: existingStudent?.studentId,
+
       photo: {
         documentType: "PHOTOGRAPH",
         label: "Student Photograph",
@@ -436,7 +471,11 @@ const createStudentApplicationService = async (
       admissionProgramme: new Types.ObjectId(payload.admissionProgramme),
     } as any);
 
-    await redisClient.del(getVerifiedEmailKey(email));
+    try {
+      await redisClient.del(getVerifiedEmailKey(email));
+    } catch (error) {
+      console.error("Failed to clear verified email key:", error);
+    }
 
     return application;
   } catch (error) {
@@ -659,8 +698,11 @@ const requestCorrectionOTPService = async (
   }
 
   const applicationId = application._id.toString();
+
   const otpKey = getCorrectionOTPKey(applicationId);
+
   const cooldownKey = `${otpKey}:cooldown`;
+
   const attemptsKey = `${otpKey}:attempts`;
 
   if (await redisClient.get(cooldownKey)) {
@@ -715,7 +757,9 @@ const verifyCorrectionOTPService = async (
   }
 
   const applicationId = application._id.toString();
+
   const otpKey = getCorrectionOTPKey(applicationId);
+
   const attemptsKey = `${otpKey}:attempts`;
 
   const storedOTP = await redisClient.get(otpKey);
@@ -776,6 +820,7 @@ const resubmitStudentApplicationService = async (
   }
 
   const applicationId = application._id.toString();
+
   const verifiedKey = getCorrectionVerifiedKey(applicationId);
 
   const isVerified = await redisClient.get(verifiedKey);
@@ -1033,6 +1078,35 @@ const resubmitStudentApplicationService = async (
   }
 };
 
+const getStudentApplicationStatusService = async (studentId: string) => {
+  console.log("Searching Student with ID:", studentId);
+
+  const student = await Student.findOne({
+    _id: studentId,
+    status: "active",
+    isDeleted: false,
+  }).select("_id studentEmail");
+
+  if (!student) {
+    throw new AppError(404, "Student not found.");
+  }
+
+  const result = await StudentApplication.findOne({
+    studentEmail: student.studentEmail,
+    isDeleted: false,
+  })
+    .populate({
+      path: "admissionProgramme",
+      populate: {
+        path: "academicProgramme",
+        select: "name code level",
+      },
+    })
+    .sort({ createdAt: -1 });
+
+  return result;
+};
+
 export const StudentApplicationServices = {
   requestApplicationOTPService,
   verifyApplicationOTPService,
@@ -1044,4 +1118,5 @@ export const StudentApplicationServices = {
   requestCorrectionOTPService,
   verifyCorrectionOTPService,
   resubmitStudentApplicationService,
+  getStudentApplicationStatusService,
 };

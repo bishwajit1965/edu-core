@@ -7,11 +7,10 @@ import Textarea from "../../../../../components/ui/Textarea";
 import { LucideIcon } from "../../../../../components/ui/LucideIcons";
 
 import { ADMIN_QUERY_KEY_CONSTANTS } from "../../../../../components/apiKeyConstants/adminApiKeyConstants/adminQueryKeyConstants.js";
-
 import {
   reviewStudentApplication,
   type IStudentApplication,
-} from "../../../../../features/studentApplicationApiservice/studentApplicationApiService.js";
+} from "../../../../../features/admission/studentApplicationApiService.js";
 
 type ReviewStatus =
   | "UNDER_REVIEW"

@@ -11,10 +11,22 @@ import authMiddleware from "../../../middlewares/auth.middleware.js";
 import authorize from "../../../middlewares/authorize.js";
 import { USER_ROLE } from "../../auth/auth.constant.js";
 import validateRequest from "../../../middlewares/validateRequest.js";
+import studentAuthMiddleware, {
+  optionalStudentAuthMiddleware,
+} from "../../studentAuth/studentAuth.middleware.js";
 
 const router = express.Router();
 
 const adminOnly = [authMiddleware, authorize(USER_ROLE.ADMIN)];
+
+/**
+ * FETCH STUDENT APPLICATION STATUS FOR STUDENT PORTAL
+ */
+router.get(
+  "/application-status",
+  studentAuthMiddleware,
+  StudentApplicationControllers.getApplicationStatus,
+);
 
 /**
  * FETCH STUDENT DATA TO BE FED IN APPLICATION(PUBLIC DATA)
@@ -88,6 +100,7 @@ router.post(
  */
 router.patch(
   "/:applicationNumber/correction",
+  // optionalStudentAuthMiddleware,
   validateMultipart(correctStudentApplicationRequestSchema),
   StudentApplicationControllers.resubmitStudentApplication,
 );

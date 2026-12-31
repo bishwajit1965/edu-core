@@ -7,6 +7,7 @@ import {
   FaHome,
   FaUser,
   FaTimes,
+  FaGraduationCap,
 } from "react-icons/fa";
 
 interface StudentSidebarProps {
@@ -45,6 +46,11 @@ const navigationItems = [
     label: "Results",
     path: "/student-portal/student/results",
     icon: FaChartBar,
+  },
+  {
+    label: "Application",
+    path: "/student-portal/student/application/status",
+    icon: FaGraduationCap,
   },
 ];
 

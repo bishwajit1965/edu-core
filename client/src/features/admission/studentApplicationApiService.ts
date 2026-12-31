@@ -71,24 +71,24 @@ export interface IStudentApplication {
 
   admissionProgramme: IApplicationAdmissionProgramme;
 
-  studentName: string;
+  name: string;
   dateOfBirth: string;
   gender: "MALE" | "FEMALE" | "OTHER";
 
-  email: string;
+  studentEmail: string;
   emailVerified: boolean;
 
   photo: IStudentApplicationDocument;
 
   fatherName: string;
   fatherOccupation: string;
-  fatherNid?: string;
+  fatherNationalId?: string;
 
   motherName: string;
   motherOccupation: string;
 
   guardianMobile: string;
-  familyIncome?: number;
+  yearlyFamilyIncome?: number;
 
   presentAddress: IStudentApplicationAddress;
   permanentAddress: IStudentApplicationAddress;

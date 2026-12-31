@@ -66,7 +66,6 @@ const StudentApplicationCorrectionPage = () => {
 
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  // const isSubmitting = false;
 
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -357,6 +356,7 @@ const StudentApplicationCorrectionPage = () => {
         throw new Error(response.message || "Application resubmission failed.");
       }
       setIsResubmitted(true);
+
       setMessage(response.message || "Application resubmitted successfully.");
 
       setApplication((previousApplication: unknown) => {
@@ -386,6 +386,7 @@ const StudentApplicationCorrectionPage = () => {
       >["selectedProgramme"];
     } | null
   )?.selectedProgramme;
+
   const existingStudentName =
     (application as { name?: string | null } | null)?.name ?? "";
   const existingStudentId =
@@ -407,9 +408,6 @@ const StudentApplicationCorrectionPage = () => {
         {/* Application Progress */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {steps.map((step) => {
-            // const active = currentStep === step.number;
-            // const completed = currentStep > step.number;
-
             const active = !isResubmitted && currentStep === step.number;
 
             const completed = isResubmitted || currentStep > step.number;

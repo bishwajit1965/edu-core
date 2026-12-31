@@ -1,6 +1,6 @@
 import { model, Schema } from "mongoose";
-import { IStudentApplication } from "./studentApplication.interface.js";
 import { STUDENT_APPLICATION_STATUSES } from "./studentApplication.constants.js";
+import { IStudentApplication } from "./studentApplication.interface.js";
 
 const applicationAddressSchema = new Schema(
   {
@@ -79,6 +79,7 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
       required: true,
       trim: true,
     },
+
     dateOfBirth: {
       type: Date,
       required: true,
@@ -97,6 +98,16 @@ const studentApplicationSchema = new Schema<IStudentApplication>(
     emailVerified: {
       type: Boolean,
       default: false,
+    },
+    // Existing enrolled student reference (bona fide applicants)
+    existingStudent: {
+      type: Schema.Types.ObjectId,
+      ref: "Student",
+      default: null,
+    },
+    studentId: {
+      type: String,
+      trim: true,
     },
     photo: {
       type: applicationDocumentSchema,

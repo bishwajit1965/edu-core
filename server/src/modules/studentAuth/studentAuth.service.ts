@@ -80,6 +80,8 @@ export const verifyStudentOTPService = async (
     process.env.JWT_ACCESS_EXPIRES_IN as jwt.SignOptions["expiresIn"],
   );
 
+  console.log("ACCESS TOKEN", accessToken);
+
   // Generate refresh token
   const refreshToken = createToken(
     jwtPayload,

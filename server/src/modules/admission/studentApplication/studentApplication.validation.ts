@@ -56,6 +56,8 @@ export const createStudentApplicationValidationSchema = z
 
     studentEmail: z.string().trim().email(),
 
+    studentId: z.string().trim().min(1),
+
     fatherName: z.string().trim().min(2).max(120),
 
     fatherOccupation: z.string().trim().min(2).max(100),

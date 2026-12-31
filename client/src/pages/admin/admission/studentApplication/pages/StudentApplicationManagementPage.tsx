@@ -4,10 +4,10 @@ import Button from "../../../../../components/ui/Button";
 import { LucideIcon } from "../../../../../components/ui/LucideIcons";
 import PageHeader from "../../../../../components/ui/PageHeader";
 import QueryStateHandler from "../../../../../components/ui/QueryStateHandler";
-import {
-  getAllStudentApplications,
-  type IStudentApplication,
-} from "../../../../../features/studentApplicationApiservice/studentApplicationApiService.js";
+// import {
+//   getAllStudentApplications,
+//   type IStudentApplication,
+// } from "../../../../../features/studentApplicationApiservice/studentApplicationApiService.js";
 import { useApiQuery } from "../../../../../hooks/apiQuery/useApiQuery";
 import type { DataTableColumn } from "../../../../../components/ui/DataTable";
 import Card from "../../../../../components/ui/Card";
@@ -25,6 +25,10 @@ import {
   Users,
 } from "lucide-react";
 import ReviewStudentApplicationModal from "../components/ReviewStudentApplicationModal.js";
+import {
+  getAllStudentApplications,
+  type IStudentApplication,
+} from "../../../../../features/admission/studentApplicationApiService.js";
 
 const formatDate = (value?: string | Date) => {
   if (!value) return "—";

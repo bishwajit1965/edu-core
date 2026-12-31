@@ -447,6 +447,7 @@ const StudentApplicationPage = () => {
         dateOfBirth: applicationForm.dateOfBirth,
         gender: applicationForm.gender,
         studentEmail: verifiedEmail,
+        ...(existingStudentId ? { studentId: existingStudentId } : {}),
 
         fatherName: applicationForm.fatherName.trim(),
         fatherOccupation: applicationForm.fatherOccupation.trim(),

@@ -95,10 +95,6 @@ const AdmissionProgrammeManagementPage = () => {
     queryFn: getAllAdmissionProgrammes,
   });
 
-  console.log("Academic Programmes", academicProgrammes);
-  console.log("Active Academic Programmes", activeAcademicProgrammes);
-  console.log("Admission Programmes", admissionProgrammes);
-
   // Create / Update admission programme mutation
   const admissionProgrammeMutation = useApiMutation({
     method: isEditing && selectedAdmission ? "update" : "create",
@@ -135,7 +131,7 @@ const AdmissionProgrammeManagementPage = () => {
       ),
   });
 
-  // =================== CRUD HANDLERS ======================
+  // =================== CRUD HANDLERS ===================
 
   // CREATE
   const handleCreateAdmissionProgramme = () => {
@@ -385,6 +381,7 @@ const AdmissionProgrammeManagementPage = () => {
       setIsSubmitting(false);
     }
   };
+
   const filteredAdmissionProgramme = useMemo(() => {
     const search = searchValue.toLowerCase().trim();
 

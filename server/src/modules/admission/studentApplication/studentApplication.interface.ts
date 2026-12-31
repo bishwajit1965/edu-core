@@ -38,6 +38,8 @@ export interface IStudentApplication {
   gender: "MALE" | "FEMALE" | "OTHER";
   studentEmail: string;
   emailVerified: boolean;
+  existingStudent?: Types.ObjectId | null;
+  studentId?: string;
   photo: IStudentApplicationDocument;
 
   // Parents' information

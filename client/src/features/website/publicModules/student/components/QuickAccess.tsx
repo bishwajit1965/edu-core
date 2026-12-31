@@ -3,6 +3,7 @@ import {
   FaCalendarAlt,
   FaClipboardList,
   FaChartBar,
+  FaGraduationCap,
 } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import { Link } from "react-router-dom";
@@ -45,6 +46,13 @@ const quickAccessItems: QuickAccessItem[] = [
     description: "Access your examination results",
     path: "/student-portal/student/results",
     icon: FaChartBar,
+    color: "bg-amber-50 text-amber-700",
+  },
+  {
+    label: "Application",
+    description: "Access your application result",
+    path: "/student-portal/student/application/status",
+    icon: FaGraduationCap,
     color: "bg-amber-50 text-amber-700",
   },
 ];

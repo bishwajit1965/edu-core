@@ -218,6 +218,8 @@ const loginUserService = async (payload: {
     process.env.JWT_ACCESS_EXPIRES_IN as jwt.SignOptions["expiresIn"],
   );
 
+  console.log("ACCESS TOKEN", accessToken);
+
   const refreshToken = createToken(
     jwtPayload,
     process.env.JWT_REFRESH_SECRET as string,

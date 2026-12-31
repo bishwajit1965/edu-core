@@ -126,6 +126,12 @@ const SideNav = ({ onNavigate }: SideNavProps) => {
       path: "/admin/dashboard/student-application-management",
       icon: <ClipboardListIcon size={size} />,
     },
+    {
+      id: 18,
+      name: "Class Routine",
+      path: "/admin/dashboard/class-routine-management",
+      icon: <ClipboardListIcon size={size} />,
+    },
   ];
 
   return (

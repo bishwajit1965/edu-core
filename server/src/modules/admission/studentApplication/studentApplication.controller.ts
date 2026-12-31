@@ -5,6 +5,7 @@ import sendResponse from "../../../utils/sendResponse.js";
 
 import { StudentApplicationServices } from "./studentApplication.service.js";
 import AppError from "../../../errors/AppError.js";
+import { request } from "node:http";
 
 /**
  * Request email OTP
@@ -204,6 +205,22 @@ const resubmitStudentApplication = catchAsync(
   },
 );
 
+const getApplicationStatus = catchAsync(async (req: Request, res: Response) => {
+  console.log("Controller req.user:", req.user?.studentId);
+  const studentId = req.user?.studentId as string;
+  const result =
+    await StudentApplicationServices.getStudentApplicationStatusService(
+      studentId,
+    );
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Application status fetched successfully.",
+    data: result,
+  });
+});
+
 export const StudentApplicationControllers = {
   requestApplicationOTP,
   verifyApplicationOTP,
@@ -215,4 +232,5 @@ export const StudentApplicationControllers = {
   requestCorrectionOTP,
   verifyCorrectionOTP,
   resubmitStudentApplication,
+  getApplicationStatus,
 };

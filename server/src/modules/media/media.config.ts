@@ -49,8 +49,21 @@ export const MEDIA_MODULES = {
     maxFileSizeBytes: 5 * MB,
     maxFiles: 10,
   },
+
   studentApplications: {
     folder: "educore/student-applications",
+    allowedMimeTypes: {
+      "image/jpeg": "image",
+      "image/png": "image",
+      "image/webp": "image",
+      "application/pdf": "raw",
+    },
+    maxFileSizeBytes: 5 * MB,
+    maxFiles: 10,
+  },
+
+  classRoutines: {
+    folder: "educore/class-routines",
     allowedMimeTypes: {
       "image/jpeg": "image",
       "image/png": "image",

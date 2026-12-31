@@ -25,6 +25,7 @@ export interface IAuthenticatedUser {
   email: string;
   avatar: string;
   status: string;
+  studentId: string;
 
   roles: IAuthRole[];
   // Derived effective permissions

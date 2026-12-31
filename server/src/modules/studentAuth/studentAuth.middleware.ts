@@ -21,8 +21,6 @@ const studentAuthMiddleware = (
     throw new AppError(401, "You are not authorized");
   }
 
-  // const decoded = verifyToken(token, process.env.JWT_ACCESS_SECRET as string);
-
   let decoded: jwt.JwtPayload | string;
 
   try {
@@ -37,7 +35,7 @@ const studentAuthMiddleware = (
 
     throw error;
   }
-  console.log("Decoded in student auth middleware", decoded);
+
   if (
     typeof decoded === "string" ||
     decoded.role !== "STUDENT" ||
@@ -46,9 +44,26 @@ const studentAuthMiddleware = (
     throw new AppError(403, "Student access only");
   }
 
-  (req as Request & { user: string | jwt.JwtPayload }).user = decoded;
+  (req as unknown as { user: string | jwt.JwtPayload }).user = decoded;
 
   next();
 };
 
 export default studentAuthMiddleware;
+
+export const optionalStudentAuthMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const authHeader = req.headers.authorization;
+  const hasStudentToken =
+    Boolean(req.cookies?.studentAccessToken) ||
+    Boolean(authHeader?.startsWith("Bearer "));
+
+  if (!hasStudentToken) {
+    return next();
+  }
+
+  return studentAuthMiddleware(req, res, next);
+};

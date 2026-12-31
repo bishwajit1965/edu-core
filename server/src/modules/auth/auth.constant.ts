@@ -5,6 +5,7 @@ export const USER_ROLE = {
   VICE_PRINCIPAL: "VICE_PRINCIPAL",
   TEACHER: "TEACHER",
   STAFF: "STAFF",
+  STUDENT: "STUDENT",
 } as const;
 
 export const USER_STATUS = {

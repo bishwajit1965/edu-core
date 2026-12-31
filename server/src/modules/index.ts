@@ -18,6 +18,7 @@ import TestimonialRoutes from "./testimonial";
 import AcademicProgrammeRoutes from "./admission/academicProgramme";
 import AdmissionProgrammeRoutes from "./admission/admissionProgramme";
 import StudentApplicationRoutes from "./admission/studentApplication";
+import { ClassRoutineRoutes } from "./classRoutine";
 
 const router = Router();
 
@@ -59,5 +60,7 @@ router.use("/academic-programmes", AcademicProgrammeRoutes);
 router.use("/admission-programmes", AdmissionProgrammeRoutes);
 
 router.use("/student-applications", StudentApplicationRoutes);
+
+router.use("/class-routines", ClassRoutineRoutes);
 
 export default router;

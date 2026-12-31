@@ -68,16 +68,12 @@ const softDeleteStudent = async (
 ) => {
   try {
     const id = req.params.id as string;
+
     const { deletionReason } = req.body;
 
     // Replace req.user with your project's authenticated-user property.
-    const deletedBy =
-      typeof req.user === "object" &&
-      req.user !== null &&
-      "userId" in req.user &&
-      typeof req.user.userId === "string"
-        ? req.user.userId
-        : undefined;
+
+    const deletedBy = req.user?._id.toString();
 
     if (!deletedBy) {
       throw new AppError(401, "Authentication required.");
@@ -108,18 +104,17 @@ const restoreStudent = async (
     const id = req.params.id as string;
 
     // Replace req.user with your project's authenticated-user property.
-    const restoredBy =
-      typeof req.user === "object" &&
-      req.user !== null &&
-      "userId" in req.user &&
-      typeof req.user.userId === "string"
-        ? req.user.userId
-        : undefined;
+
+    const restoredBy = req.user?._id.toString();
 
     if (!restoredBy) {
       throw new AppError(401, "Authentication required.");
     }
-    const student = await StudentsService.restoreStudentService(id, restoredBy);
+
+    const student = await StudentsService.restoreStudentService(
+      id,
+      restoredBy as string,
+    );
 
     res.status(200).json({
       success: true,
@@ -131,7 +126,7 @@ const restoreStudent = async (
   }
 };
 
-const getDeletedStudents = catchAsync(async (_req: Request, res: Response) => {
+const getDeletedStudents = catchAsync(async (req: Request, res: Response) => {
   const result = await StudentsService.getDeletedStudentsService();
   if (!result) {
     throw new AppError(404, "Deleted students not found.");

@@ -10,7 +10,7 @@ const studentCookieOptions = {
   httpOnly: true,
   secure: isProduction,
   sameSite: "lax" as const,
-  path: "/api/v1/student-auth",
+  path: "/api/v1",
 };
 
 // REQUEST STUDENT OTP

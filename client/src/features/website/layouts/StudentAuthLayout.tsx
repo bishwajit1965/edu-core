@@ -30,10 +30,10 @@ const StudentAuthLayout = () => {
   console.log("SELECTED THEME", selectedTheme);
 
   return (
-    <div className="min-h-screen bg-slate-100 p-3 sm:p-6 lg:p-10">
+    <div className="min-h-screen bg-slate-100 p-3 sm:p-6 lg:p-12">
       <div className="mx-auto grid min-h-[calc(100vh-150px)] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:grid-cols-2">
         {/* LEFT: INSTITUTION BRANDING */}
-        <section className="relative flex flex-col justify-between overflow-hidden bg-[#12304A] p-8 text-white sm:p-12">
+        <section className="relative flex flex-col justify-between overflow-hidden bg-[#12304A] lg:p-8 p-6 text-white sm:p-6">
           {/* Decorative background */}
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border-40 border-white/5" />
           <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-50 border-teal-400/10" />
@@ -70,7 +70,7 @@ const StudentAuthLayout = () => {
               Student Portal
             </span>
 
-            <h2 className="max-w-lg text-4xl font-bold leading-tight sm:text-5xl">
+            <h2 className="max-w-lg text-3xl font-bold leading-tight sm:text-5xl">
               Your learning journey,
               <span className="text-teal-300"> all in one place.</span>
             </h2>
@@ -86,7 +86,6 @@ const StudentAuthLayout = () => {
             <p className="mt-2 text-sm text-slate-300">
               A connected academic experience.
             </p>
-
             <p className="text-xs text-slate-400 flex flex-wrap gap-2 items-center gap-x-4">
               <span className="flex items-center gap-x-2">
                 <LucideMail size={14} /> Email: {institution?.email}
@@ -95,7 +94,6 @@ const StudentAuthLayout = () => {
                 <LucidePhoneCall size={14} /> Phone: {institution?.phone}
               </span>
             </p>
-
             <p className="text-xs text-slate-400 border-b border-white/10 lg:pb-6 pb-3 gap-x-4 flex flex-wrap gap-2 items-center">
               <span className="flex items-center gap-x-2">
                 <LucideCalendar size={14} /> Established in:{" "}
@@ -105,7 +103,7 @@ const StudentAuthLayout = () => {
                 <LucideGlobe size={14} /> Url: {institution?.website}
               </span>
             </p>
-
+            btn-outline
             <p className="text-xs text-slate-400 ">Powered by EduCore</p>
           </div>
         </section>
@@ -115,11 +113,11 @@ const StudentAuthLayout = () => {
           <div className="w-full max-w-md">
             <div className="mb-8">
               <p className="text-sm font-semibold uppercase tracking-widest text-teal-600">
-                Welcome
+                Welcome to {institution?.name ?? ""}
               </p>
 
               <h2 className="mt-3 text-3xl font-bold text-slate-800">
-                Student Access
+                Student Access Portal
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-slate-500">

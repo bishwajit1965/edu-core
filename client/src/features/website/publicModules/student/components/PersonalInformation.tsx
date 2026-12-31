@@ -99,7 +99,14 @@ const PersonalInformation = ({ student }: PersonalInformationProps) => {
                 <FaAddressCard size={16} /> Present Address:
               </h2>
 
-              <address>{student?.presentAddress}</address>
+              <address>
+                {Object.values(student?.presentAddress ?? {})
+                  .filter(
+                    (value) =>
+                      typeof value === "string" || typeof value === "number",
+                  )
+                  .join(", ")}
+              </address>
             </div>
             <div className="">
               <h2 className="font-bold italic flex items-center gap-1.5">
@@ -107,7 +114,14 @@ const PersonalInformation = ({ student }: PersonalInformationProps) => {
                 <FaAddressCard size={16} />
                 Permanent Address:
               </h2>
-              <address>{student?.permanentAddress}</address>
+              <address>
+                {Object.values(student?.permanentAddress ?? {})
+                  .filter(
+                    (value) =>
+                      typeof value === "string" || typeof value === "number",
+                  )
+                  .join(", ")}
+              </address>
             </div>
           </div>
         </div>

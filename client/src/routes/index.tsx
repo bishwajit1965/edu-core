@@ -38,7 +38,6 @@ import NotFound from "../pages/notFoundPage/NotFound";
 import RoleManagementPage from "../pages/admin/role/RoleManagementPage";
 import PermissionManagementPage from "../pages/admin/permission/PermissionManagementPage";
 import RolePermissionManagementPage from "../pages/admin/rolePermissionManagement/RolePermissionManagementPage";
-
 import GalleryManagementPage from "../pages/admin/gallery/GalleryManagementPage";
 import Gallery from "../pages/public/Gallery";
 import AdmissionInformation from "../pages/public/admissionInstruction/AdmissionInformation";
@@ -49,6 +48,8 @@ import AcademicProgrammeManagementPage from "../pages/admin/admission/academicPr
 import AdmissionProgrammeManagementPage from "../pages/admin/admission/admissionProgramme/pages/AdmissionProgrammeManagementPage";
 import StudentApplicationPage from "../pages/public/studentApplication/StudentApplicationPage";
 import StudentApplicationCorrectionPage from "../pages/public/studentApplication/StudentApplicationCorrectionPage";
+import StudentApplicationStatusView from "../features/website/publicModules/student/StudentApplicationStatusView";
+import ClassRoutineManagement from "../pages/admin/classRoutine/ClassRoutineManagement";
 
 export const router = createBrowserRouter([
   // MAIN LAYOUT
@@ -174,6 +175,11 @@ export const router = createBrowserRouter([
       {
         path: "/student-portal/student/results",
         element: <StudentResults />,
+        handle: { title: "My Results" },
+      },
+      {
+        path: "/student-portal/student/application/status",
+        element: <StudentApplicationStatusView />,
         handle: { title: "My Results" },
       },
       {
@@ -316,6 +322,11 @@ export const router = createBrowserRouter([
         path: "/admin/dashboard/student-application-management",
         element: <StudentApplicationManagementPage />,
         handle: { title: "Student Application Programme Management" },
+      },
+      {
+        path: "/admin/dashboard/class-routine-management",
+        element: <ClassRoutineManagement />,
+        handle: { title: "Student Class Routine Management" },
       },
       {
         path: "*",

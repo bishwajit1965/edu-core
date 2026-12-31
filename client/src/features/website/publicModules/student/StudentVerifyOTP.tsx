@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaShieldAlt } from "react-icons/fa";
 import axiosInstance from "../../../../lib/axios";
+import { LucideCheckCircle, LucideLoader } from "lucide-react";
 
 const OTP_LENGTH = 6;
 
@@ -189,7 +190,7 @@ const StudentVerifyOTP = () => {
               onKeyDown={(e) => handleKeyDown(e, index)}
               onPaste={handlePaste}
               aria-label={`OTP digit ${index + 1}`}
-              className="h-12 min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 text-center text-xl font-bold text-slate-800 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10 disabled:opacity-60 sm:h-14"
+              className="h-12 min-w-0 w-full rounded-xl border border-slate-300 bg-slate-50 text-center text-xl font-bold text-slate-800 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10 disabled:opacity-60 sm:h-14"
             />
           ))}
         </div>
@@ -204,8 +205,13 @@ const StudentVerifyOTP = () => {
       <button
         type="submit"
         disabled={isSubmitting || otp.join("").length !== OTP_LENGTH}
-        className="w-full cursor-pointer rounded-xl bg-[#12304A] px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full cursor-pointer rounded-xl bg-[#12304A] px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-x-2"
       >
+        {isSubmitting ? (
+          <LucideLoader size={20} className="animate-pulse" />
+        ) : (
+          <LucideCheckCircle size={20} />
+        )}
         {isSubmitting ? "Verifying..." : "Verify OTP"}
       </button>
 
@@ -222,148 +228,3 @@ const StudentVerifyOTP = () => {
 };
 
 export default StudentVerifyOTP;
-
-// import { useState } from "react";
-// import { useLocation, useNavigate } from "react-router-dom";
-// import { FaArrowLeft, FaShieldAlt } from "react-icons/fa";
-// import axiosInstance from "../../../../lib/axios";
-
-// const StudentVerifyOTP = () => {
-//   const [isSubmitting, setIsSubmitting] = useState(false);
-//   const navigate = useNavigate();
-//   const location = useLocation();
-
-//   const studentId = location.state?.studentId;
-
-//   const [otp, setOtp] = useState("");
-//   const [error, setError] = useState("");
-
-//   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-//     e.preventDefault();
-
-//     if (!/^\d{6}$/.test(otp)) {
-//       setError("Please enter a valid 6-digit OTP.");
-//       return;
-//     }
-
-//     try {
-//       setIsSubmitting(true);
-//       setError("");
-
-//       const response = await axiosInstance.post("/student-auth/verify-otp", {
-//         studentId,
-//         otp,
-//       });
-
-//       if (response) {
-//         navigate("/student-portal/student/dashboard", {
-//           replace: true,
-//         });
-//       }
-
-//       console.log("Student verification response:", response.data);
-
-//       // Session handling will be connected after confirming
-//       // the exact access-token response structure.
-//     } catch (error: unknown) {
-//       const axiosError = error as {
-//         response?: {
-//           data?: {
-//             message?: string;
-//           };
-//         };
-//       };
-
-//       setError(
-//         axiosError.response?.data?.message ||
-//           "OTP verification failed. Please try again.",
-//       );
-//     } finally {
-//       setIsSubmitting(false);
-//     }
-//   };
-
-//   if (!studentId) {
-//     return (
-//       <div className="text-center">
-//         <p className="text-slate-600">
-//           Student ID is missing. Please start again.
-//         </p>
-
-//         <button
-//           onClick={() => navigate("/student-portal/student/login")}
-//           className="mt-5 font-semibold text-teal-700 hover:underline"
-//         >
-//           Back to Login
-//         </button>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <form onSubmit={handleSubmit} className="space-y-6">
-//       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl text-teal-700">
-//         <FaShieldAlt />
-//       </div>
-
-//       <div>
-//         <h2 className="text-2xl font-bold text-slate-800">Verify your email</h2>
-
-//         <p className="mt-3 text-sm leading-6 text-slate-500">
-//           We have sent a six-digit verification code to the registered email
-//           address for Student ID:
-//           <span className="ml-1 font-semibold text-slate-700">{studentId}</span>
-//         </p>
-//       </div>
-
-//       <div>
-//         <label
-//           htmlFor="otp"
-//           className="mb-2 block text-sm font-semibold text-slate-700"
-//         >
-//           Verification Code
-//         </label>
-
-//         <input
-//           id="otp"
-//           type="text"
-//           inputMode="numeric"
-//           autoComplete="one-time-code"
-//           maxLength={6}
-//           value={otp}
-//           onChange={(e) => {
-//             setOtp(e.target.value.replace(/\D/g, ""));
-//             setError("");
-//           }}
-//           placeholder="Enter 6-digit OTP"
-//           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center text-xl font-bold tracking-[0.5em] text-slate-800 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
-//         />
-//       </div>
-
-//       {error && (
-//         <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-//           {error}
-//         </p>
-//       )}
-
-//       <button
-//         type="submit"
-//         disabled={isSubmitting}
-//         className="w-full rounded-xl bg-[#12304A] px-5 py-3.5 text-sm cursor-pointer font-semibold text-white shadow-lg transition hover:bg-teal-700"
-//       >
-//         Verify OTP
-//       </button>
-
-//       <button
-//         type="button"
-//         onClick={() => navigate("/student-portal/student/login")}
-//         className="flex w-full items-center justify-center gap-2 py-2 text-sm font-medium text-slate-500 hover:text-teal-700 cursor-pointer"
-//       >
-//         <FaArrowLeft />
-//         Back to Student Login
-//       </button>
-//     </form>
-//   );
-// };
-
-// export default StudentVerifyOTP;

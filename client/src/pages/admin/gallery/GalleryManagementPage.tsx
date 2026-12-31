@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-
 import { LucideIcon } from "../../../components/ui/LucideIcons.js";
 import DataTable, {
   type DataTableColumn,
@@ -10,10 +9,8 @@ import Card from "../../../components/ui/Card.js";
 import Button from "../../../components/ui/Button.js";
 import Modal from "../../../components/ui/Modal.js";
 import QueryStateHandler from "../../../components/ui/QueryStateHandler.js";
-
 import { useApiQuery } from "../../../hooks/apiQuery/useApiQuery.js";
 import { useApiMutation } from "../../../hooks/apiMutation/useApiMutation.js";
-
 import { GLOBAL_API_KEY_CONSTANTS } from "../../../globalApiConstantKeyHub/globalApiKeyConstants.js";
 
 import {
@@ -128,16 +125,22 @@ const GalleryManagementPage = () => {
   const galleryCreateMutation = useApiMutation({
     method: "create",
     key: [...GLOBAL_API_KEY_CONSTANTS.GALLERY],
-    mutationFn: ({ payload, files }: CreateMutationVariables) =>
-      createGallery(payload, files),
+    mutationFn: (variables) => {
+      const { payload, files } =
+        variables as unknown as CreateMutationVariables;
+      return createGallery(payload, files);
+    },
   });
 
   // Update gallery mutation
   const galleryUpdateMutation = useApiMutation({
     method: "update",
     key: [...GLOBAL_API_KEY_CONSTANTS.GALLERY],
-    mutationFn: ({ galleryId, payload, files }: UpdateMutationVariables) =>
-      updateGallery(galleryId, payload, files),
+    mutationFn: (variables) => {
+      const { galleryId, payload, files } =
+        variables as unknown as UpdateMutationVariables;
+      return updateGallery(galleryId, payload, files);
+    },
   });
 
   // Publish / Unpublish mutation

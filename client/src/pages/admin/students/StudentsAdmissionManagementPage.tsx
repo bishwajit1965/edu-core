@@ -166,6 +166,7 @@ const StudentsAdmissionManagementPage = () => {
     previousClass: "",
     previousRollNumber: "",
   });
+
   const resetStudentForm = () => {
     setForm({
       name: "",
@@ -334,6 +335,11 @@ const StudentsAdmissionManagementPage = () => {
         ? { ...previous.presentAddress }
         : { ...emptyAddress },
     }));
+  };
+
+  const handleRefetch = async () => {
+    const updatedStudents = await getAllStudents();
+    setStudents(updatedStudents);
   };
 
   const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -561,6 +567,7 @@ const StudentsAdmissionManagementPage = () => {
       }
 
       const formData = new FormData();
+
       const res = JSON.stringify(payload);
 
       console.log("Response", res);
@@ -570,6 +577,7 @@ const StudentsAdmissionManagementPage = () => {
       if (studentPhoto) {
         formData.append("photo", studentPhoto);
       }
+
       if (guardianPhoto) {
         formData.append("guardianPhoto_0", guardianPhoto);
       }
@@ -580,8 +588,7 @@ const StudentsAdmissionManagementPage = () => {
         await createStudent(formData);
       }
 
-      const updatedStudents = await getAllStudents();
-      setStudents(updatedStudents);
+      await handleRefetch();
 
       showSuccess("Student admitted successfully.");
       setShowForm(false);
@@ -867,8 +874,8 @@ const StudentsAdmissionManagementPage = () => {
 
     try {
       await softDeleteStudent(id, result.value);
-      const updatedStudents = await getAllStudents();
-      setStudents(updatedStudents);
+
+      await handleRefetch();
 
       await Swal.fire("Deleted!", "Student deleted successfully.", "success");
     } catch {
@@ -914,6 +921,7 @@ const StudentsAdmissionManagementPage = () => {
       const deleted = await getDeletedStudents();
       setDeletedStudents((deleted as unknown as { data: Student[] }).data);
       showSuccess("Restored deleted student!");
+      await handleRefetch();
     } catch {
       showError("Failed to restore deleted student.");
     }
